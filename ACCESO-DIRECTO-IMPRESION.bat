@@ -20,7 +20,7 @@ if exist "%CFG%" (
   set "URL="
 )
 if "%URL%"=="" (
-  set "URL=https://thanpos-pos-local.vercel.app"
+  set "URL=https://thanpos.vercel.app"
   >"%CFG%" echo %URL%
   echo URL configurada automaticamente: %URL%
   echo (Para cambiarla, borre el archivo thanpos-url.txt y vuelva a abrir este acceso)

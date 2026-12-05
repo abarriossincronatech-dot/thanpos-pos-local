@@ -1624,7 +1624,7 @@ function render(keepScroll) {
         '  set "URL="',
         ')',
         'if "%URL%"=="" (',
-        '  set "URL=https://thanpos-pos-local.vercel.app"',
+        '  set "URL=https://thanpos.vercel.app"',
         '  >"%CFG%" echo %URL%',
         '  echo URL configurada automaticamente: %URL%',
         '  echo.',
