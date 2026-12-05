@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ThanPos ? Caja clara
-   JavaScript clásico (sin módulos, sin build) ? funciona con file://
+ * ThanPos - Caja clara
+ * JavaScript clasico (sin modulos, sin build) - funciona con file://
    ========================================================================== */
 (function () {
   'use strict';
@@ -115,7 +115,7 @@
   function debtMsg(c) {
     var usd = money(c.saldoUsd, 'USD');
     var bs = money(num(c.saldoUsd) * tasaValor(), 'Bs');
-    return 'Hola ' + (c.nombre || '') + ' ¿¿\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día ????. ¡Gracias por tu confianza! 🙌';
+    return 'Hola ' + (c.nombre || '') + ' \n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día. ¡Gracias por tu confianza!';
   }
   function toast(msg) {
     toastEl.textContent = msg;
@@ -420,12 +420,12 @@ function render(keepScroll) {
         return '<option value="' + esc(u.id) + '"' + (u.id === data.usuarioActivo ? ' selected' : '') + '>' + label + '</option>';
       }).join('') +
       '</select></div>' +
-      '<div class="field"><label for="login-pin">PIN de 4 dígitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="????????????" autocomplete="off"></div>' +
+      '<div class="field"><label for="login-pin">PIN de 4 dígitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="****" autocomplete="off"></div>' +
       '<label class="perf-toggle login__perf"><input type="checkbox" id="login-perf"' + (bajo ? ' checked' : '') + ' data-change="perf-mode"> ' +
-      'Equipo de bajo rendimiento (Canaima / PC lenta)</label>' +
+      'Modo de bajo rendimiento</label>' +
       '<div class="field__hint">Actívalo si la pantalla va lenta: quita efectos, animaciones y cristal para ahorrar recursos.</div>' +
       '<button class="btn btn--primary btn--block" data-action="login">' + ico('lock') + ' Entrar al sistema</button>' +
-      '<div class="login__hint">Predeterminado: Administrador ? PIN 1234. Cámbialo en Ajustes ??? Usuarios.</div>' +
+      '<div class="login__hint">Predeterminado: Administrador ? PIN 1234. C?mbialo en Ajustes > Usuarios.</div>' +
       '<div class="login__hint">Tus datos quedan guardados en este navegador.</div>' +
       '<button class="btn btn--ghost btn--block" data-action="go-superadmin" style="margin-top:4px">' + ico('shield') + ' Acceso Super Admin</button>' +
     '</div></div>';
@@ -457,7 +457,7 @@ function render(keepScroll) {
     var u = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
     var off = ui.rateStatus !== 'ok';
     return '<header class="top"><div class="top__in">' +
-      '<div class="crumbs">ThanPos <span>???</span> <b>' + esc(title) + '</b></div><div class="spacer"></div>' +
+      '<div class="crumbs">ThanPos <span>?</span> <b>' + esc(title) + '</b></div><div class="spacer"></div>' +
       '<div class="rate' + (off ? ' is-off' : '') + '" aria-live="polite" title="' + esc(tasaTexto()) + '">' +
       '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexión' : esc(tasaTexto())) + '</span></div>' +
       '<button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
@@ -598,7 +598,7 @@ function render(keepScroll) {
     }).join('') : '<div class="empty">' + ico('cart') + '<div>Busca un producto para empezar la venta</div></div>';
     var payRows = ui.pagos.map(function (p, idx) {
       return '<div class="payrow"><span>' + esc(p.label) + ' · ' + esc(p.moneda) + '</span><span>' + money(p.monto, p.moneda) +
-        ' <button class="btn btn--sm btn--bad" data-action="remove-pay" data-idx="' + idx + '" aria-label="Quitar pago">??</button></span></div>';
+        ' <button class="btn btn--sm btn--bad" data-action="remove-pay" data-idx="' + idx + '" aria-label="Quitar pago">Quitar</button></span></div>';
     }).join('');
     var holds = data.holds.length ? '<div class="holds"><div class="card__title" style="font-size:var(--fs-sm);margin-bottom:8px">Ventas en espera</div>' +
       data.holds.map(function (h) {
@@ -741,7 +741,7 @@ function render(keepScroll) {
       '<div class="tablewrap"><table><thead><tr><th>Cliente</th><th class="num">Debe</th><th class="num">Límite</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">Nuevo cliente</div></div>' +
       '<div class="form-grid"><div class="field"><label for="cl-nombre">Nombre</label><input id="cl-nombre" placeholder="Nombre y apellido"></div>' +
-      '<div class="field"><label for="cl-tel">Teléfono</label><input id="cl-tel" placeholder="0414-???"></div>' +
+      '<div class="field"><label for="cl-tel">Teléfono</label><input id="cl-tel" placeholder="0414-0000000"></div>' +
       '<div class="field"><label for="cl-limite">Límite USD</label><input id="cl-limite" inputmode="decimal" value="30"></div>' +
       '<div class="field"><label for="cl-etiqueta">Etiqueta</label><select id="cl-etiqueta"><option value="">Ninguna</option><option>Moroso</option><option>Preferido</option></select></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="add-client">' + ico('plus') + ' Guardar cliente</button></section></div>' +
@@ -838,7 +838,7 @@ function render(keepScroll) {
     var sin = data.productos.filter(function (p) { return p.activo && !p.imagen; }).length;
     var cards = imgs.slice().reverse().map(function (im) {
       var prod = buscarProducto(im.productoId);
-      var sel = '<option value="">??? Sin asignar ???</option>' + data.productos.filter(function(p){return p.activo;}).map(function (p) {
+      var sel = '<option value="">Sin asignar</option>' + data.productos.filter(function(p){return p.activo;}).map(function (p) {
         return '<option value="' + esc(p.id) + '"' + (im.productoId === p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
@@ -858,7 +858,7 @@ function render(keepScroll) {
       var src = 'catalogo/' + file;
       var usedBy = data.productos.filter(function(p){ return p.imagen === src; })[0];
       var nice = file.replace(/\.[a-z0-9]+$/i,'').replace(/[_\-]+/g,' ');
-      var sel2 = '<option value="">??? Asignar a producto ???</option>' + data.productos.filter(function(p){return p.activo;}).map(function(p){
+      var sel2 = '<option value="">Asignar a producto</option>' + data.productos.filter(function(p){return p.activo;}).map(function(p){
         return '<option value="' + esc(p.id) + '"' + (usedBy && usedBy.id===p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
@@ -894,7 +894,7 @@ function render(keepScroll) {
     var lots = data.lotes.slice().reverse().map(function (l) {
       var p = buscarProducto(l.productoId);
       return '<tr><td>' + esc(p ? p.nombre : '') + '</td><td class="num">' + qty(l.cantidad) + ' ' + esc(p ? p.unidad : '') + '</td>' +
-        '<td class="num">' + money(l.costoUsd, 'USD') + '</td><td>' + esc(l.vencimiento || '???') + '</td><td>' + esc(l.proveedor || '') + '</td></tr>';
+        '<td class="num">' + money(l.costoUsd, 'USD') + '</td><td>' + esc(l.vencimiento || 'Sin fecha') + '</td><td>' + esc(l.proveedor || '') + '</td></tr>';
     }).join('');
     return head('Entradas de mercancía', 'Cada compra crea un lote con costo y vencimiento.', '') +
       '<div class="grid grid--2"><section class="card"><div class="card__head"><div class="card__title">Registrar entrada</div></div>' +
@@ -1036,7 +1036,7 @@ function render(keepScroll) {
       '<div class="field"><label for="aj-igtf">IGTF (%)</label><input id="aj-igtf" inputmode="decimal" value="' + esc(s.igtf) + '"></div>' +
       '<label class="check"><input type="checkbox" id="aj-igtf-on"' + (s.igtfActivo ? ' checked' : '') + '> Cobrar IGTF (solo sujetos pasivos especiales)</label>' +
       '<label class="check"><input type="checkbox" id="aj-glass"' + (s.glass !== false ? ' checked' : '') + '> Usar efecto cristal</label>' +
-      '<label class="check"><input type="checkbox" id="aj-perf"' + (data.settings.rendimiento === 'bajo' ? ' checked' : '') + '> Modo equipo de bajo rendimiento (Canaima / PC lenta)</label>' +
+      '<label class="check"><input type="checkbox" id="aj-perf"' + (data.settings.rendimiento === 'bajo' ? ' checked' : '') + '> Modo de bajo rendimiento</label>' +
       '<div class="field"><label for="aj-papel">Ancho de impresora térmica</label><select id="aj-papel"><option value="58mm"' + (data.settings.papel==='58mm'?' selected':'') + '>58 mm (Xprinter / pequeña)</option><option value="80mm"' + (data.settings.papel==='80mm'?' selected':'') + '>80 mm</option></select></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="save-settings">' + ico('save') + ' Guardar ajustes</button></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">Tasa de cambio</div>' +
@@ -1090,6 +1090,7 @@ function render(keepScroll) {
   function confirmarVenta() {
     if (window.ThanPos && window.ThanPos.isSuspended && window.ThanPos.isSuspended()) { toast('Cuenta suspendida por el administrador. No se pueden registrar ventas.'); return; }
     if (ui.confirmando) return;
+    if (!turnoAbierto()) { toast('Abre la caja antes de cobrar.'); render(); return; }
     if (!ui.cart.length) { toast('Agrega productos a la venta'); return; }
     ui.confirmando = true;
     var sc = document.getElementById('sale-client'); if (sc) ui.clienteId = sc.value || '';
@@ -1291,8 +1292,8 @@ function render(keepScroll) {
     if (a === 'guide-close' || a === 'guide-done') { ui.guideOpen = false; data.settings.guiaVista = true; save(); render(); return; }
     if (a === 'cat') { ui.cat = el.getAttribute('data-cat'); render(true); return; }
     if (a === 'set-moneda') { ui.monedaVenta = el.getAttribute('data-moneda') || 'USD'; render(true); return; }
-    if (a === 'toggle-desc') { ui.showDesc = !ui.showDesc; render(true); return; }
-    if (a === 'clear-cart') { if (ui.cart.length && confirm('??Vaciar el carrito actual?')) { resetCart(); render(true); } return; }
+    if (a === 'clear-cart') { if (ui.cart.length && confirm('?Vaciar el carrito actual?')) { resetCart(); render(true); } return; }
+    if (a === 'clear-cart') { if (ui.cart.length && confirm('?Vaciar el carrito actual?')) { resetCart(); render(true); } return; }
     if (a === 'new-client-sale') {
       openDialog('Nuevo cliente (rápido)', '<div class="form-grid"><div class="field"><label>Nombre</label><input id="nc-nombre" placeholder="Nombre y apellido"></div><div class="field"><label>Teléfono</label><input id="nc-tel" placeholder="0414..."></div><div class="field"><label>Límite USD</label><input id="nc-lim" data-input="nc-lim-usd" inputmode="decimal" value="30"></div></div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="save-client-sale">Guardar y seleccionar</button>');
