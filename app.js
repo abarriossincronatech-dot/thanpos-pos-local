@@ -444,12 +444,10 @@ function render(keepScroll) {
       '<div class="row"><div class="side__me">' + esc(initials(u ? u.nombre : 'U')) + '</div><span class="side__who">' + esc(u ? u.nombre : '') + '</span></div></div></aside>';
   }
   function renderTabbar() {
-    var main = ['resumen', 'vender', 'caja', 'clientes', 'productos', 'superadmin'];
-    return '<nav class="tabbar" aria-label="Navegación rápida">' + NAV.filter(function (n) { return main.indexOf(n.v) >= 0; })
-      .map(function (n) {
-        return '<button class="snav__item"' + (ui.view === n.v ? ' aria-current="page"' : '') +
-          ' data-action="nav" data-view="' + n.v + '" aria-label="' + esc(n.t) + '">' + ico(n.i) + '</button>';
-      }).join('') + '</nav>';
+    return '<nav class="tabbar" aria-label="Navegaci?n r?pida">' + NAV.map(function (n) {
+      return '<button class="snav__item"' + (ui.view === n.v ? ' aria-current="page"' : '') +
+        ' data-action="nav" data-view="' + n.v + '">' + ico(n.i) + '<span>' + n.t + '</span></button>';
+    }).join('') + '</nav>';
   }
   function renderTop() {
     var actual = NAV.filter(function (n) { return n.v === ui.view; })[0];
