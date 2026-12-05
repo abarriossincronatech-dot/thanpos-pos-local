@@ -115,7 +115,7 @@
   function debtMsg(c) {
     var usd = money(c.saldoUsd, 'USD');
     var bs = money(num(c.saldoUsd) * tasaValor(), 'Bs');
-    return 'Hola ' + (c.nombre || '') + ' ??\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día ????. ¡Gracias por tu confianza! 🙌';
+    return 'Hola ' + (c.nombre || '') + ' ¿¿\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día ????. ¡Gracias por tu confianza! 🙌';
   }
   function toast(msg) {
     toastEl.textContent = msg;
@@ -1382,9 +1382,9 @@ function render(keepScroll) {
       if(!soloAdmin('Solo el administrador puede anular ventas.')) return;
       var va = data.ventas.filter(function (x) { return x.id === id; })[0];
       if (!va) return;
-      if (va.estado === 'Anulada') { toast('Esta venta ya está? anulada.'); return; }
+      if (va.estado === 'Anulada') { toast('Esta venta ya está anulada.'); return; }
       if (!turnoAbierto()) { toast('Abre la caja antes de anular. As? el ajuste queda registrado en el arqueo.'); return; }
-      if (!confirm('??Anular ' + va.factura + '? Se revertir?? stock, caja y fiado.')) return;
+      if (!confirm('¿Anular ' + va.factura + '? Se revertirá stock, caja y fiado.')) return;
       (va.items || []).forEach(function(it){ var p = buscarProducto(it.productId); if (p) p.stock = r2(num(p.stock) + itemBase({qty:it.qty, unidad:it.unidad}, p)); });
       (va.pagos || []).forEach(function(pg){ if (pg.id === 'fiado') return; movimiento('anulacion', pg.moneda, pg.monto, pg.label, 'Anulación ' + va.factura); });
       if (num(va.vueltoUsd) > 0 && !va._vueltoRegistradoDoble) {
@@ -1509,7 +1509,7 @@ function render(keepScroll) {
       var msg = debtMsg(cw);
       var ph = waPhone(cw.telefono);
       var url = ph ? ('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg)) : ('https://wa.me/?text=' + encodeURIComponent(msg));
-      if (!ph) toast('El cliente no tiene teléfono; se abrir?? WhatsApp para elegir contacto.');
+      if (!ph) toast('El cliente no tiene teléfono; se abrirá WhatsApp para elegir contacto.');
       window.open(url, '_blank');
       return;
     }
@@ -1690,7 +1690,7 @@ function render(keepScroll) {
       audit('Ventas borradas', 'Reinicio parcial para pruebas'); save(); closeDialog(); render(); toast('Ventas borradas'); return;
     }
     if (a === 'reset-demo') { if(!soloAdmin('Solo el administrador puede reiniciar datos.')) return;
-      openDialog('Reiniciar datos de prueba', '<div class="card__sub">Se borrarán TODOS los datos de este navegador y se cargar?? la bodega de ejemplo. Necesita dos confirmaciones.</div>',
+      openDialog('Reiniciar datos de prueba', '<div class="card__sub">Se borrarán TODOS los datos de este navegador y se cargará la bodega de ejemplo. Necesita dos confirmaciones.</div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--warn" data-action="reset-step1">Continuar</button>');
       return;
     }
@@ -1702,7 +1702,7 @@ function render(keepScroll) {
     }
 
     if (a === 'reset-empty') { if(!soloAdmin('Solo el administrador puede reiniciar el sistema.')) return;
-      openDialog('Reinicio de cero', '<div class="card__sub"><b>Esto borrar?? TODO:</b> productos, clientes, proveedores, ventas, caja, imágenes, auditoría y usuarios extra. Solo quedará un usuario Administrador (PIN 1234) y la configuración básica. Necesita dos confirmaciones.</div>',
+      openDialog('Reinicio de cero', '<div class="card__sub"><b>Esto borrará TODO:</b> productos, clientes, proveedores, ventas, caja, imágenes, auditoría y usuarios extra. Solo quedará un usuario Administrador (PIN 1234) y la configuración básica. Necesita dos confirmaciones.</div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--bad" data-action="reset-empty-step1">Continuar</button>');
       return;
     }
@@ -1967,7 +1967,7 @@ function render(keepScroll) {
         try {
           var obj = JSON.parse(reader.result);
           if (!obj || obj.version !== VERSION || !obj.data) throw new Error('Formato no reconocido');
-          if (!confirm('??Reemplazar todos los datos actuales con este respaldo?')) return;
+          if (!confirm('¿Reemplazar todos los datos actuales con este respaldo?')) return;
           data = obj.data; ui.auth = !!data.usuarioActivo; ui.view = 'resumen'; resetCart();
           save(); render(); toast('Respaldo restaurado');
         } catch (err) { toast('No se pudo restaurar: ' + err.message); }
