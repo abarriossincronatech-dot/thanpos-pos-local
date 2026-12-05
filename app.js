@@ -114,7 +114,7 @@
   function debtMsg(c) {
     var usd = money(c.saldoUsd, 'USD');
     var bs = money(num(c.saldoUsd) * tasaValor(), 'Bs');
-    return 'Hola ' + (c.nombre || '') + ' ????\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día 🙏. ¡Gracias por tu confianza! ??';
+    return 'Hola ' + (c.nombre || '') + ' ??\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día 🙏. ¡Gracias por tu confianza! ??';
   }
   function toast(msg) {
     toastEl.textContent = msg;
@@ -205,7 +205,7 @@
         { id: 'pr2', nombre: 'Mayorista Sur', telefono: '0212-7654321', saldoUsd: 85 }
       ],
       ventas: [], holds: [], turnos: [],
-      audit: [{ id: 'a0', fecha: now, usuarioId: 'u1', accion: 'Datossemilla', detalle: 'Bodega de prueba cargada' }],
+      audit: [{ id: 'a0', fecha: now, usuarioId: 'u1', accion: 'Datos semilla', detalle: 'Bodega de prueba cargada' }],
       usuarioActivo: ''
     };
   }
@@ -404,6 +404,7 @@ function render(keepScroll) {
       '<div class="col">' + renderTop() + '<main class="main" id="contenido">' + renderView() + '</main></div>' +
       renderTabbar() + renderGuide();
     if (keepScroll) window.scrollTo(0, sy);
+    syncScrollX();
   }
     function renderLogin() {
     var users = data.usuarios.filter(function (u) { return u.activo; });
@@ -777,7 +778,8 @@ function render(keepScroll) {
     return head('Productos', 'Precios en dólares; equivalentes en Bs calculados con la tasa vigente.', '') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Cat?logo</div><div class="card__sub">' + list.length + ' de ' + data.productos.length + ' productos</div></div></div>' +
       '<div style="padding:0 20px 12px"><input id="product-search" class="input" placeholder="Buscar producto por nombre, c?digo o categor?a..." value="' + esc(ui.productQuery || '') + '" data-input="product-query"></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Acci?n</th><th>Producto</th><th>Unidad</th><th class="num">Precio USD</th><th class="num">Precio Bs</th><th class="num">Stock</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
+      '<div class="scrollx-top" id="prod-scroll-top"><div id="prod-scroll-top-inner"></div></div>' +
+      '<div class="tablewrap" id="prod-tablewrap"><table><thead><tr><th>Acci?n</th><th>Producto</th><th>Unidad</th><th class="num">Precio USD</th><th class="num">Precio Bs</th><th class="num">Stock</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">' + (ed ? 'Editar producto' : 'Nuevo producto') + '</div>' +
       (ed ? '<button class="btn btn--sm" data-action="cancel-edit-product">Cancelar</button>' : '') + '</div>' +
       '<div class="form-grid">' +
@@ -1555,13 +1557,10 @@ function render(keepScroll) {
     if (a === 'quick-stock') {
       var pqs = data.productos.find(function(x){ return x.id === id; });
       if (!pqs) return;
-      var raw = prompt('Cantidad a agregar a "' + pqs.nombre + '" (stock actual: ' + qty(pqs.stock) + ' ' + (pqs.unidad||'un') + '):', '1');
-      if (raw === null) return;
-      var add = normQty(raw, pqs.unidad);
-      if (add <= 0) { toast('Cantidad inv?lida'); return; }
-      pqs.stock = roundStock(num(pqs.stock) + add);
-      audit('Stock r?pido', pqs.nombre + ' +' + add + ' ' + (pqs.unidad||'un'));
-      save(); render({ keepScroll:true }); toast('Stock actualizado: ' + pqs.nombre);
+      var step = isDecimalUnit(pqs.unidad) ? 0.5 : 1;
+      pqs.stock = roundStock(num(pqs.stock) + step);
+      audit('Stock r?pido', pqs.nombre + ' +' + step + ' ' + (pqs.unidad||'un'));
+      save(); render({ keepScroll:true }); toast('+ ' + step + ' ' + (pqs.unidad||'un') + ' a ' + pqs.nombre);
       return;
     }
     if (a === 'cancel-edit-product') { ui.editProductId = null; render(); return; }
@@ -2086,4 +2085,20 @@ function render(keepScroll) {
   window.ThanPos.lastSale = function () { return data.ventas[data.ventas.length - 1]; };
   window.ThanPos.onSale = null;
 
-})();
+})();  function syncScrollX() {
+    var top = document.getElementById('prod-scroll-top');
+    var inner = document.getElementById('prod-scroll-top-inner');
+    var wrap = document.getElementById('prod-tablewrap');
+    if (!top || !inner || !wrap) return;
+    var table = wrap.querySelector('table');
+    if (!table) return;
+    inner.style.width = table.scrollWidth + 'px';
+    top.style.display = table.scrollWidth > wrap.clientWidth ? 'block' : 'none';
+    if (top._sync) return;
+    top._sync = true;
+    var syncing = false;
+    top.addEventListener('scroll', function () { if (syncing) return; syncing = true; wrap.scrollLeft = top.scrollLeft; syncing = false; });
+    wrap.addEventListener('scroll', function () { if (syncing) return; syncing = true; top.scrollLeft = wrap.scrollLeft; syncing = false; });
+  }
+
+

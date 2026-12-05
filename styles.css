@@ -244,6 +244,10 @@ input[type="checkbox"]{width:24px;height:24px;accent-color:var(--accent);padding
 
 .tablewrap{overflow:auto;border-radius:var(--r-md);-webkit-overflow-scrolling:touch;max-width:100%}
 .tablewrap table{min-width:520px}
+.scrollx-top{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 6px;border-radius:8px}
+.scrollx-top > div{height:1px}
+.scrollx-top::-webkit-scrollbar{height:10px}
+.scrollx-top::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 th{text-align:left;font-size:var(--fs-micro);font-weight:700;color:var(--muted);padding:12px 14px;
   border-bottom:1px solid var(--line);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
