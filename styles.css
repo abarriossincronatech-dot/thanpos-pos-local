@@ -428,6 +428,11 @@ html[data-perf="bajo"] .aura,
 html[data-perf="bajo"] .app::after{display:none!important}
 html[data-perf="bajo"] *{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-perf="bajo"] .glass,html[data-perf="bajo"] .card,html[data-perf="bajo"] .side,html[data-perf="bajo"] .top__in,html[data-perf="bajo"] .tabbar,html[data-perf="bajo"] .cart{box-shadow:inset 0 0 0 1px var(--line-2)!important}
+html[data-perf="bajo"] .gallery img,
+html[data-perf="bajo"] .product__img img,
+html[data-perf="bajo"] .img-preview img{display:none!important}
+html[data-perf="bajo"] .gallery .gitem{padding:8px}
+html[data-perf="bajo"] .product__img{display:none!important}
 
 #print-area{display:none}
 @media print{

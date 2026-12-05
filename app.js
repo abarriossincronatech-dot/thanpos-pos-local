@@ -743,16 +743,23 @@ function render(keepScroll) {
 
   function viewProductos() {
     var ed = ui.editProductId ? data.productos.filter(function (p) { return p.id === ui.editProductId; })[0] : null;
-    var rows = data.productos.map(function (p) {
+    var q = norm(ui.productQuery || '');
+    var list = data.productos.filter(function (p) {
+      if (!q) return true;
+      var hay = norm(p.nombre + ' ' + (p.codigo||'') + ' ' + (p.categoria||''));
+      return hay.indexOf(q) >= 0;
+    });
+    var rows = list.map(function (p) {
       var thumb = p.imagen ? '<img class="avatar avatar--img" src="' + esc(p.imagen) + '" alt="">' : '<div class="avatar">' + ico(catIcon(p.categoria)) + '</div>';
-      return '<tr><td><div class="row">' + thumb + '<div class="row__main">' +
-        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin código') + ' ? ' + esc(p.categoria) + '</div></div></div></td>' +
+      return '<tr><td style="white-space:nowrap"><button class="btn btn--sm" data-action="edit-product" data-id="' + esc(p.id) + '">' + ico('edit') + ' Editar</button> ' +
+        '<button class="btn btn--sm btn--good" data-action="quick-stock" data-id="' + esc(p.id) + '">+ Stock</button> ' +
+        '<button class="btn btn--sm" data-action="toggle-product" data-id="' + esc(p.id) + '">' + (p.activo ? 'Desactivar' : 'Activar') + '</button></td>' +
+        '<td><div class="row">' + thumb + '<div class="row__main">' +
+        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin c?digo') + ' ? ' + esc(p.categoria) + '</div></div></div></td>' +
         '<td>' + esc(p.unidad) + '</td><td class="num">' + money(p.precioUsd, 'USD') + '</td>' +
         '<td class="num">' + money(num(p.precioUsd) * tasaValor(), 'Bs') + '</td>' +
         '<td class="num">' + qty(p.stock) + '</td>' +
-        '<td>' + (num(p.stock) <= num(p.stockMinimo) ? '<span class="pill pill--warn">Bajo</span>' : '<span class="pill pill--good">OK</span>') + '</td>' +
-        '<td><button class="btn btn--sm" data-action="edit-product" data-id="' + esc(p.id) + '">' + ico('edit') + ' Editar</button> ' +
-        '<button class="btn btn--sm" data-action="toggle-product" data-id="' + esc(p.id) + '">' + (p.activo ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+        '<td>' + (num(p.stock) <= num(p.stockMinimo) ? '<span class="pill pill--warn">Bajo</span>' : '<span class="pill pill--good">OK</span>') + '</td></tr>';
     }).join('');
     var f = ed || { nombre: '', categoria: 'Abarrotes', codigo: '', precioUsd: '', costoUsd: '', unidad: 'un', stock: '', stockMinimo: '', proveedor: '', imagen: '', ivaAplica: true, vence: false };
     var cats = categorias();
@@ -760,8 +767,9 @@ function render(keepScroll) {
     var provs = proveedores();
     if (f.proveedor && provs.indexOf(f.proveedor) < 0) provs.push(f.proveedor);
     return head('Productos', 'Precios en dólares; equivalentes en Bs calculados con la tasa vigente.', '') +
-      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Catálogo</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th class="num">Precio USD</th><th class="num">Precio Bs</th><th class="num">Stock</th><th>Estado</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
+      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Cat?logo</div><div class="card__sub">' + list.length + ' de ' + data.productos.length + ' productos</div></div></div>' +
+      '<div style="padding:0 20px 12px"><input id="product-search" class="input" placeholder="Buscar producto por nombre, c?digo o categor?a..." value="' + esc(ui.productQuery || '') + '" data-input="product-query"></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Acci?n</th><th>Producto</th><th>Unidad</th><th class="num">Precio USD</th><th class="num">Precio Bs</th><th class="num">Stock</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">' + (ed ? 'Editar producto' : 'Nuevo producto') + '</div>' +
       (ed ? '<button class="btn btn--sm" data-action="cancel-edit-product">Cancelar</button>' : '') + '</div>' +
       '<div class="form-grid">' +
@@ -783,7 +791,7 @@ function render(keepScroll) {
       '<input id="pr-prov-nuevo" placeholder="Nombre del proveedor" style="display:none;margin-top:8px"></div>' +
       '<div class="field"><label for="pr-imagen">Imagen del producto (opcional)</label><input id="pr-imagen" type="file" accept="image/*" capture="environment" data-change="product-image">' +
       '<input type="hidden" id="pr-imagen-data" value="' + esc(f.imagen || '') + '">' +
-      '<div id="pr-imagen-preview" class="img-preview">' + (f.imagen ? '<img src="' + esc(f.imagen) + '" alt="Vista previa"><button type="button" class="btn btn--sm btn--bad" data-action="clear-product-image">Quitar imagen</button>' : '<span class="field__hint">Puedes subir una foto; se guarda en este navegador.</span>') + '</div></div>' +
+      '<div id="pr-imagen-preview" class="img-preview">' + (f.imagen ? '<img src="' + esc(f.imagen) + '" alt="Vista previa" loading="lazy" decoding="async"><button type="button" class="btn btn--sm btn--bad" data-action="clear-product-image">Quitar imagen</button>' : '<span class="field__hint">Puedes subir una foto; se guarda en este navegador.</span>') + '</div></div>' +
       '<label class="check"><input type="checkbox" id="pr-iva"' + (f.ivaAplica ? ' checked' : '') + '> Aplica IVA</label>' +
       '<label class="check"><input type="checkbox" id="pr-vence"' + (f.vence ? ' checked' : '') + '> Maneja vencimiento</label></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="save-product">' + ico('save') + ' Guardar producto</button></section></div>';
@@ -823,7 +831,7 @@ function render(keepScroll) {
         return '<option value="' + esc(p.id) + '"' + (im.productoId === p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
-        '<img src="' + esc(im.dataUrl) + '" alt="">' +
+        '<img src="' + esc(im.dataUrl) + '" alt="" loading="lazy" decoding="async">' +
         '<div class="gitem__name">' + esc(im.nombre || 'Imagen') + (prod ? ' ? <b style="color:var(--good)">' + esc(prod.nombre) + '</b>' : ' ? <span style="color:var(--warn)">Sin asignar</span>') + '</div>' +
         '<select data-change="assign-image" data-id="' + esc(im.id) + '">' + sel + '</select>' +
         '<div class="gitem__row"><button class="btn btn--sm btn--bad" data-action="delete-image" data-id="' + esc(im.id) + '">' + ico('trash') + ' Quitar</button></div>' +
@@ -832,8 +840,9 @@ function render(keepScroll) {
 
     var catalogo = (window.CATALOGO_BODEGA || []).slice();
     var qcat = String(ui.catalogSearch || '').toLowerCase().trim();
+    var bajo = data.settings.rendimiento === 'bajo';
     var catFil = qcat ? catalogo.filter(function(f){ return f.toLowerCase().replace(/[_\-]/g,' ').indexOf(qcat) >= 0; }) : catalogo;
-    var catShow = catFil;
+    var catShow = (bajo && !qcat) ? [] : catFil.slice(0, bajo ? 24 : 48);
     var catCards = catShow.map(function(file){
       var src = 'catalogo/' + file;
       var usedBy = data.productos.filter(function(p){ return p.imagen === src; })[0];
@@ -842,7 +851,7 @@ function render(keepScroll) {
         return '<option value="' + esc(p.id) + '"' + (usedBy && usedBy.id===p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
-        '<img src="' + esc(src) + '" alt="" loading="lazy">' +
+        '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
         '<div class="gitem__name">' + esc(nice) + (usedBy ? ' ? <b style="color:var(--good)">' + esc(usedBy.nombre) + '</b>' : '') + '</div>' +
         '<select data-change="assign-catalog" data-src="' + esc(src) + '">' + sel2 + '</select>' +
         '</div>';
@@ -864,7 +873,7 @@ function render(keepScroll) {
       '<section class="card" style="margin-top:18px"><div class="card__head"><div><div class="card__title">Catálogo incluido de bodega</div><div class="card__sub">' + catalogo.length + ' imágenes disponibles. Busca y asigna la que quieras a cualquier producto.</div></div>' +
       '<span class="pill pill--info">' + catFil.length + ' imágenes</span></div>' +
       '<div class="field" style="margin-bottom:14px"><label for="cat-search">Buscar en catálogo</label><input id="cat-search" data-input="catalog-search" placeholder="Ej: harina, aceite, coca cola..." value="' + esc(ui.catalogSearch || '') + '"></div>' +
-      (catCards ? '<div class="gallery">' + catCards + '</div>' : '<div class="empty">' + ico('image') + '<div>No se encontraron imágenes en el catálogo.</div></div>') +
+      ((bajo && !qcat) ? '<div class="empty">' + ico('image') + '<div>Modo bajo rendimiento: escribe para buscar im?genes (se cargan pocas para evitar lentitud).</div></div>' : (catCards && catCards.length ? '<div class="gallery">' + catCards.join('') + '</div>' : '<div class="empty">' + ico('image') + '<div>No se encontraron im?genes en el cat?logo.</div></div>')) +
       '' +
       '</section>';
   }
@@ -1535,6 +1544,18 @@ function render(keepScroll) {
       ui.editProductId = null; save(); render(); toast('Producto guardado'); return;
     }
     if (a === 'edit-product') { ui.editProductId = id; render(); window.scrollTo(0, 0); return; }
+    if (a === 'quick-stock') {
+      var pqs = data.productos.find(function(x){ return x.id === id; });
+      if (!pqs) return;
+      var raw = prompt('Cantidad a agregar a "' + pqs.nombre + '" (stock actual: ' + qty(pqs.stock) + ' ' + (pqs.unidad||'un') + '):', '1');
+      if (raw === null) return;
+      var add = normQty(raw, pqs.unidad);
+      if (add <= 0) { toast('Cantidad inv?lida'); return; }
+      pqs.stock = roundStock(num(pqs.stock) + add);
+      audit('Stock r?pido', pqs.nombre + ' +' + add + ' ' + (pqs.unidad||'un'));
+      save(); render({ keepScroll:true }); toast('Stock actualizado: ' + pqs.nombre);
+      return;
+    }
     if (a === 'cancel-edit-product') { ui.editProductId = null; render(); return; }
     if (a === 'clear-product-image') {
       var hid = document.getElementById('pr-imagen-data');
@@ -1742,6 +1763,7 @@ function render(keepScroll) {
     var t = e.target;
     var kind = t.getAttribute && t.getAttribute('data-input');
     if (kind === 'buscar') { ui.buscar = t.value; renderProductsOnly(); return; }
+    if (kind === 'product-query') { ui.productQuery = t.value; render({ keepScroll: true }); var el = document.getElementById('product-search'); if (el) { el.focus(); var l=el.value.length; try{el.setSelectionRange(l,l);}catch(_){} } return; }
     if (kind === 'qty') {
       var i = parseInt(t.getAttribute('data-idx'), 10);
       if (ui.cart[i]) {
@@ -1867,7 +1889,7 @@ function render(keepScroll) {
         var hid = document.getElementById('pr-imagen-data');
         var prev = document.getElementById('pr-imagen-preview');
         if (hid) hid.value = String(reader.result || '');
-        if (prev) prev.innerHTML = '<img src="' + esc(String(reader.result || '')) + '" alt="Vista previa"><button type="button" class="btn btn--sm btn--bad" data-action="clear-product-image">Quitar imagen</button>';
+        if (prev) prev.innerHTML = '<img src="' + esc(String(reader.result || '')) + '" alt="Vista previa" loading="lazy" decoding="async"><button type="button" class="btn btn--sm btn--bad" data-action="clear-product-image">Quitar imagen</button>';
       };
       reader.readAsDataURL(file);
       return;
