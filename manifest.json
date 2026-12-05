@@ -1,0 +1,18 @@
+{
+  "name": "ThanPos - Ventas claras",
+  "short_name": "ThanPos",
+  "description": "ThanPos: punto de venta local y portátil para bodegas venezolanas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050a18",
+  "theme_color": "#050a18",
+  "lang": "es-VE",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
