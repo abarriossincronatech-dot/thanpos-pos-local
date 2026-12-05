@@ -1,6 +1,6 @@
-/* ThanPos ? configuraci?n de nube.
+/* ThanPos ? configuración de nube.
    Rellena estos valores con los de tu proyecto Supabase.
-   Esta informaci?n es p?blica (anon key); NUNCA pongas aqu? la service_role key. */
+   Esta información es p?blica (anon key); NUNCA pongas aquí la service_role key. */
 window.THANPOS_CONFIG = {
   supabaseUrl: 'https://kgeunsbrzvyuulrwkpzt.supabase.co',
   supabaseAnonKey: 'sb_publishable_ZmRFfX2NWtl38rdSlkFlZg_DA0AGGgX',
