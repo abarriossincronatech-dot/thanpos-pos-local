@@ -37,7 +37,7 @@
   ];
 
   var ui = {
-    auth: false, view: 'resumen', sideOpen: false, moreOpen: false, buscar: '', cat: 'Todas',
+    auth: false, view: 'resumen', sideOpen: false, buscar: '', cat: 'Todas',
     cart: [], pagos: [], descGlobal: 0, clienteId: '', credito: false, holdId: null,
     editProductId: null, editUserId: null, reportRange: '7', monedaVenta: 'USD', showDesc: false, metodoPago: 'efectivo_bs', rateStatus: 'ok', guideStep: 0, guideOpen: false, catalogSearch: '',
     lastRateFetch: null
@@ -446,26 +446,10 @@ function render(keepScroll) {
       '<div class="row"><div class="side__me">' + esc(initials(u ? u.nombre : 'U')) + '</div><span class="side__who">' + esc(u ? u.nombre : '') + '</span></div></div></aside>';
   }
   function renderTabbar() {
-    var mainViews = ['resumen','vender','caja','clientes'];
-    var extraViews = NAV.filter(function(n){ return mainViews.indexOf(n.v) < 0; });
-    var btns = mainViews.map(function(n){
+    return '<nav class="tabbar" aria-label="Navegación rápida">' + NAV.map(function (n) {
       return '<button class="snav__item"' + (ui.view === n.v ? ' aria-current="page"' : '') +
         ' data-action="nav" data-view="' + n.v + '">' + ico(n.i) + '<span>' + n.t + '</span></button>';
-    }).join('');
-    btns += '<button class="snav__item" data-action="toggle-more" aria-label="Más opciones"><svg><use href="#i-menu"/></svg><span>Más</span></button>';
-    var drawer = '<div class="tabbar__more' + (ui.moreOpen ? ' is-open' : '') + '">' +
-      '<div class="tabbar__more__panel">' +
-      '<div class="tabbar__more__head"><h3>Más</h3><button class="iconbtn" data-action="toggle-more" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>' +
-      '<div class="tabbar__more__list">' +
-      extraViews.map(function(n){
-        var active = ui.view === n.v ? ' aria-current="page"' : '';
-        return '<button class="tabbar__more__btn"' + active + ' data-action="nav" data-view="' + n.v + '">' + ico(n.i) + '<span>' + n.t + '</span></button>';
-      }).join('') +
-      '</div>' +
-      '<div style="margin-top:14px"><button class="tabbar__more__btn" data-action="logout">' + ico('lock') + '<span>Salir</span></button></div>' +
-      '</div>' +
-      '</div>';
-    return '<nav class="tabbar" aria-label="Navegación rápida">' + btns + '</nav>' + drawer;
+    }).join('') + '</nav>';
   }
   function renderTop() {
     var actual = NAV.filter(function (n) { return n.v === ui.view; })[0];
@@ -1296,7 +1280,6 @@ function render(keepScroll) {
     if (a === 'logout') { data.usuarioActivo = ''; ui.auth = false; save(); render(); return; }
     if (a === 'nav') { ui.view = el.getAttribute('data-view'); render(); window.scrollTo(0, 0); return; }
     if (a === 'toggle-side') { ui.sideOpen = !ui.sideOpen; render(); return; }
-    if (a === 'toggle-more') { ui.moreOpen = !ui.moreOpen; render(); return; }
     if (a === 'toggle-theme') {
       data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark'; save(); render(); return;
     }
