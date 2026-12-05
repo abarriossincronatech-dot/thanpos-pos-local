@@ -462,7 +462,7 @@ function render(keepScroll) {
       '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexión' : esc(tasaTexto())) + '</span></div>' +
       '<button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
       '<button class="iconbtn" data-action="toggle-theme" aria-label="Cambiar tema" title="Cambiar tema">' + ico(data.settings.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
-      '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' ?? ' + esc(u ? u.nombre : '') + '</span>' +
+      '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' · ' + esc(u ? u.nombre : '') + '</span>' +
       '<button class="btn btn--primary" data-action="nav" data-view="vender">' + ico('plus') + ' Nueva venta</button>' +
       '</div></header>';
   }
@@ -519,7 +519,7 @@ function render(keepScroll) {
     }).slice(0, 6);
     var act = data.audit.slice(0, 6).map(function (a) {
       return '<div class="row"><div class="avatar">' + ico('clock') + '</div><div class="row__main">' +
-        '<div class="row__title">' + esc(a.accion) + '</div><div class="row__sub">' + esc(a.detalle) + ' ?? ' + fechaHora(a.fecha) + '</div></div></div>';
+        '<div class="row__title">' + esc(a.accion) + '</div><div class="row__sub">' + esc(a.detalle) + ' · ' + fechaHora(a.fecha) + '</div></div></div>';
     }).join('');
     return head('Resumen de hoy', 'Todo lo que pasa en la bodega, en un solo vistazo.',
       '<button class="btn" data-action="nav" data-view="reportes">' + ico('chart') + ' Ver reportes</button>' +
@@ -540,7 +540,7 @@ function render(keepScroll) {
       kpi('Clientes por cobrar', money(fiado, 'USD'), data.clientes.filter(function (c) { return num(c.saldoUsd) > 0; }).length + ' clientes con saldo', '#ffd06b14') +
       kpi('Productos con stock bajo', String(bajo.length), 'Revisa la lista de reposición', '#ff8b9a12') +
       kpi('Ticket promedio', money(vh.length ? total / vh.length : 0, 'USD'), 'Ventas de hoy', '#78d2ff12') +
-      kpi('Tasa del día', 'Bs ' + tasaValor().toLocaleString('es-VE', { maximumFractionDigits: 2 }), tasaLabel() + ' ?? ' + (ui.rateStatus === 'ok' ? 'en vivo' : 'guardada'), '#4d7cff12') +
+      kpi('Tasa del día', 'Bs ' + tasaValor().toLocaleString('es-VE', { maximumFractionDigits: 2 }), tasaLabel() + ' · ' + (ui.rateStatus === 'ok' ? 'en vivo' : 'guardada'), '#4d7cff12') +
       '</div>' +
       '<div class="grid grid--2">' +
       '<section class="card"><div class="card__head"><div><div class="card__title">Ventas de los últimos 7 días</div>' +
@@ -597,12 +597,12 @@ function render(keepScroll) {
         '<button class="btn btn--sm" data-action="desc-item" data-idx="' + idx + '">Desc.</button></div></div>';
     }).join('') : '<div class="empty">' + ico('cart') + '<div>Busca un producto para empezar la venta</div></div>';
     var payRows = ui.pagos.map(function (p, idx) {
-      return '<div class="payrow"><span>' + esc(p.label) + ' ?? ' + esc(p.moneda) + '</span><span>' + money(p.monto, p.moneda) +
+      return '<div class="payrow"><span>' + esc(p.label) + ' · ' + esc(p.moneda) + '</span><span>' + money(p.monto, p.moneda) +
         ' <button class="btn btn--sm btn--bad" data-action="remove-pay" data-idx="' + idx + '" aria-label="Quitar pago">??</button></span></div>';
     }).join('');
     var holds = data.holds.length ? '<div class="holds"><div class="card__title" style="font-size:var(--fs-sm);margin-bottom:8px">Ventas en espera</div>' +
       data.holds.map(function (h) {
-        return '<div class="hold"><span>' + esc(h.nota || h.fecha) + ' ?? ' + money(h.totalUsd, 'USD') + '</span>' +
+        return '<div class="hold"><span>' + esc(h.nota || h.fecha) + ' · ' + money(h.totalUsd, 'USD') + '</span>' +
           '<button class="btn btn--sm" data-action="recover-hold" data-id="' + esc(h.id) + '">Recuperar</button></div>';
       }).join('') + '</div>' : '';
     var cambioSugerido = c.cambio > 0.005 ? c.cambio : 0;
@@ -622,7 +622,7 @@ function render(keepScroll) {
         return '<button class="product' + (low ? ' is-low' : '') + '" data-action="add-product" data-id="' + esc(p.id) + '">' +
           media +
           '<div class="product__name">' + esc(p.nombre) + '</div>' +
-          '<div class="product__meta">' + esc(p.categoria) + ' ?? ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
+          '<div class="product__meta">' + esc(p.categoria) + ' · ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
           '<div class="product__price">' + (ui.monedaVenta==='Bs' ? money(num(p.precioUsd)*tasaValor(),'Bs') : money(p.precioUsd,'USD')) + '</div>' +
           '<div class="product__bs">' + (ui.monedaVenta==='Bs' ? money(p.precioUsd,'USD') : money(num(p.precioUsd)*tasaValor(),'Bs')) + '</div></button>';
       }).join('') : '<div class="empty">' + ico('search') + '<div>No hay productos con ese nombre</div></div>') + '</div>' +
@@ -765,7 +765,7 @@ function render(keepScroll) {
         '<button class="btn btn--sm btn--good" data-action="quick-stock" data-id="' + esc(p.id) + '">+ Stock</button> ' +
         '<button class="btn btn--sm" data-action="toggle-product" data-id="' + esc(p.id) + '">' + (p.activo ? 'Desactivar' : 'Activar') + '</button></td>' +
         '<td><div class="row">' + thumb + '<div class="row__main">' +
-        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin código') + ' ?? ' + esc(p.categoria) + '</div></div></div></td>' +
+        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin código') + ' · ' + esc(p.categoria) + '</div></div></div></td>' +
         '<td>' + esc(p.unidad) + '</td><td class="num">' + money(p.precioUsd, 'USD') + '</td>' +
         '<td class="num">' + money(num(p.precioUsd) * tasaValor(), 'Bs') + '</td>' +
         '<td class="num">' + qty(p.stock) + '</td>' +
@@ -1173,7 +1173,7 @@ function render(keepScroll) {
     }).join('');
     var pagos = v.pagos.map(function (p) { return '<div>' + esc(p.label) + ': ' + money(p.monto, p.moneda) + '</div>'; }).join('');
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
-      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' ?? ' + fechaHora(v.fecha) + '</div>' +
+      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' · ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
       '<table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>' + filas + '</tbody></table>' +
       '<div class="receipt__tot"><div>Subtotal: ' + money(v.subtotalUsd, 'USD') + '</div>' +
@@ -1393,7 +1393,7 @@ function render(keepScroll) {
       }
       if (num(va.fiadoUsd) > 0 && va.clienteId) { var cli = data.clientes.filter(function(c){ return c.id===va.clienteId; })[0]; if (cli) cli.saldoUsd = r2(Math.max(0, num(cli.saldoUsd) - num(va.fiadoUsd))); }
       va.estado = 'Anulada';
-      audit('Venta anulada', va.factura + ' ?? ' + money(va.totalUsd,'USD'));
+      audit('Venta anulada', va.factura + ' · ' + money(va.totalUsd,'USD'));
       save(); closeDialog(); render(); toast('Venta anulada: ' + va.factura);
       return;
     }
@@ -1440,7 +1440,7 @@ function render(keepScroll) {
       var monto = num((document.getElementById('salida-monto') || {}).value);
       var motivo = (document.getElementById('salida-motivo') || {}).value || 'Salida';
       if (monto <= 0) { toast('Escribe un monto'); return; }
-      movimiento('salida', moneda, monto, metodo, motivo); audit('Salida de caja', motivo + ' ?? ' + money(monto, moneda));
+      movimiento('salida', moneda, monto, metodo, motivo); audit('Salida de caja', motivo + ' · ' + money(monto, moneda));
       render(); toast('Salida registrada'); return;
     }
     if (a === 'close-shift') {
@@ -1455,7 +1455,7 @@ function render(keepScroll) {
       var cuerpo = '<div class="tablewrap"><table><thead><tr><th>Moneda y método</th><th class="num">Esperado</th><th class="num">Declarado</th><th class="num">Diferencia</th></tr></thead><tbody>' +
         Object.keys(exp).map(function (k) {
           var p = k.split('|');
-          return '<tr><td>' + esc(p[0] + ' ?? ' + p[1]) + '</td><td class="num">' + money(exp[k], p[0]) + '</td>' +
+          return '<tr><td>' + esc(p[0] + ' · ' + p[1]) + '</td><td class="num">' + money(exp[k], p[0]) + '</td>' +
             '<td class="num">' + money(dec[k], p[0]) + '</td><td class="num">' + (Math.abs(diff[k]) < 0.005 ? '0,00' : money(diff[k], p[0])) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
         '<div class="field__hint" style="margin-top:12px">' + (hayDiff ? 'Hay diferencias. Revisa vuelto y anulaciones antes de cerrar.' : 'La caja cuadra perfectamente.') + '</div>';
@@ -1502,7 +1502,7 @@ function render(keepScroll) {
       var usd = moneda === 'Bs' ? monto / (tasaValor() || 1) : monto;
       c2.saldoUsd = Math.max(0, num(c2.saldoUsd) - usd);
       movimiento('abono', moneda, monto, metodo, 'Abono ' + c2.nombre);
-      audit('Abono recibido', c2.nombre + ' ?? ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
+      audit('Abono recibido', c2.nombre + ' · ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
     }
     if (a === 'wa-deuda') {
       var cw = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!cw) return;
@@ -1591,7 +1591,7 @@ function render(keepScroll) {
         vencimiento: (document.getElementById('en-vence') || {}).value || '',
         lote: (document.getElementById('en-lote') || {}).value || '',
         proveedor: (document.getElementById('en-prov') || {}).value || '', entrada: new Date().toISOString() });
-      audit('Entrada de mercancía', p4.nombre + ' ?? ' + qty(cant) + ' ' + p4.unidad); save(); render(); toast('Entrada registrada'); return;
+      audit('Entrada de mercancía', p4.nombre + ' · ' + qty(cant) + ' ' + p4.unidad); save(); render(); toast('Entrada registrada'); return;
     }
     if (a === 'add-merma') {
       var p5 = buscarProducto((document.getElementById('me-producto') || {}).value); if (!p5) return;
@@ -1599,7 +1599,7 @@ function render(keepScroll) {
       var motivo5 = (document.getElementById('me-motivo') || {}).value || 'Merma';
       if (cant5 <= 0) { toast('Escribe una cantidad'); return; }
       p5.stock = Math.max(0, num(p5.stock) - cant5);
-      audit('Merma registrada', p5.nombre + ' ?? ' + qty(cant5) + ' ?? ' + motivo5); save(); render(); toast('Merma descontada'); return;
+      audit('Merma registrada', p5.nombre + ' · ' + qty(cant5) + ' · ' + motivo5); save(); render(); toast('Merma descontada'); return;
     }
 
     if (a === 'export-csv') {
@@ -1763,7 +1763,7 @@ function render(keepScroll) {
       data.settings.tasa.manual = num((document.getElementById('aj-manual') || {}).value);
       data.settings.tasa.modo = (document.getElementById('aj-modo') || {}).value || 'oficial';
       data.settings.tasa.origen = 'manual'; data.settings.tasa.fecha = new Date().toISOString();
-      audit('Tasa actualizada', tasaLabel() + ' ?? ' + money(tasaValor(), 'Bs')); save(); render(); toast('Tasa guardada'); return;
+      audit('Tasa actualizada', tasaLabel() + ' · ' + money(tasaValor(), 'Bs')); save(); render(); toast('Tasa guardada'); return;
     }
   });
 
@@ -2039,7 +2039,7 @@ function render(keepScroll) {
       return '<button class="product' + (low ? ' is-low' : '') + '" data-action="add-product" data-id="' + esc(p.id) + '">' +
         media +
         '<div class="product__name">' + esc(p.nombre) + '</div>' +
-        '<div class="product__meta">' + esc(p.categoria) + ' ?? ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
+        '<div class="product__meta">' + esc(p.categoria) + ' · ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
         '<div class="product__price">' + (ui.monedaVenta==='Bs' ? money(num(p.precioUsd)*tasaValor(),'Bs') : money(p.precioUsd,'USD')) + '</div>' +
           '<div class="product__bs">' + (ui.monedaVenta==='Bs' ? money(p.precioUsd,'USD') : money(num(p.precioUsd)*tasaValor(),'Bs')) + '</div></button>';
     }).join('') : '<div class="empty">' + ico('search') + '<div>No hay productos con ese nombre</div></div>';
