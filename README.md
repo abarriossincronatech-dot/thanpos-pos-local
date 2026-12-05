@@ -1,4 +1,4 @@
-# Bodega POS VE · Caja clara
+# ThanPos ? Ventas claras
 
 Punto de venta **local, portátil y gratuito** para una bodega o abasto venezolano.
 Funciona en el navegador, sin instalar nada, sin servidor y sin pago mensual.

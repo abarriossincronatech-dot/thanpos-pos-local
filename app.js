@@ -266,7 +266,7 @@
         ui.rateStatus = 'ok';
         ui.lastRateFetch = Date.now();
         save(); render();
-        if (!silencioso) toast('Tasa actualizada desde DolarApi');
+        if (!silencioso) toast('Tasa BCV actualizada.');
       })
       .catch(function (e) {
         ui.rateStatus = 'offline';
@@ -1051,7 +1051,7 @@ function render(keepScroll) {
       '<label class="btn" for="restore-file">' + ico('upload') + ' Restaurar JSON</label>' +
       '<input id="restore-file" type="file" accept=".json,application/json" data-change="restore" hidden>' +
       '</div><div class="field__hint" style="margin-top:12px">"Datos de prueba" carga ejemplos. "Reinicio de cero" borra productos, clientes, ventas, imágenes y deja el sistema vacío (conserva un usuario Administrador). Ambos piden doble confirmación.</div>' +
-      '<div class="field__hint">Versión 1.0 · ThanPos · Datos guardados en este navegador (localStorage).</div></section>';
+      '<div class="field__hint">Versión 1.0 · ThanPos · Datos guardados en este navegador (localStorage). Respalda tu copia con frecuencia.</div></section>';
   }
 
   /* --------------------------- Acciones --------------------------- */
