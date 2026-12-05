@@ -410,7 +410,7 @@ function render(keepScroll) {
     var bajo = data.settings.rendimiento === 'bajo';
     return '<div class="login"><div class="card login__card">' +
       '<div class="login__brand"><div class="brand">' + ico('spark') + '</div>' +
-      '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Ventas claras, negocio tranquilo · uso local y portátil</p></div></div>' +
+      '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Tu caja clara, en d?lares y bol?vares.</p><p style="font-size:14px;margin-top:6px;color:var(--muted)">Cobra r?pido, cuadra f?cil y trabaja aunque se vaya el internet.</p></div></div>' +
       '<div class="field"><label for="login-user">Usuario</label><select id="login-user">' +
       users.map(function (u) {
         var rolLabel = u.rol === 'admin' ? 'Administrador' : 'Cajero';
@@ -465,7 +465,8 @@ function render(keepScroll) {
       '</div></header>';
   }
   var extraViews = {};
-  function renderView() {
+  window.__dbg = window.__dbg || {};
+function renderView() { window.__dbg.lastView = ui.view;
     if (extraViews[ui.view]) return extraViews[ui.view]();
     var f = {
       resumen: viewResumen, vender: viewVender, caja: viewCaja, clientes: viewClientes,
