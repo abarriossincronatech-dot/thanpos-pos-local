@@ -412,9 +412,11 @@ function render(keepScroll) {
       '<div class="login__brand"><div class="brand">' + ico('spark') + '</div>' +
       '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Ventas claras, negocio tranquilo · uso local y portátil</p></div></div>' +
       '<div class="field"><label for="login-user">Usuario</label><select id="login-user">' +
-      users.map(function (u) {       var rolLabel = u.rol === 'admin' ? 'Administrador' : 'Cajero';
-      var label = (u.nombre && u.nombre.toLowerCase() !== rolLabel.toLowerCase()) ? (esc(u.nombre) + ' \u00b7 ' + rolLabel) : rolLabel;
-      return '<option value="' + esc(u.id) + '"' '>' + label + '</option>'; }).join('') +
+      users.map(function (u) {
+        var rolLabel = u.rol === 'admin' ? 'Administrador' : 'Cajero';
+        var label = (u.nombre && u.nombre.toLowerCase() !== rolLabel.toLowerCase()) ? (esc(u.nombre) + ' \u00b7 ' + rolLabel) : rolLabel;
+        return '<option value="' + esc(u.id) + '"' + (u.id === data.usuarioActivo ? ' selected' : '') + '>' + label + '</option>';
+      }).join('') +
       '</select></div>' +
       '<div class="field"><label for="login-pin">PIN de 4 dígitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
       '<label class="perf-toggle login__perf"><input type="checkbox" id="login-perf"' + (bajo ? ' checked' : '') + ' data-change="perf-mode"> ' +
