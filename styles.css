@@ -412,6 +412,115 @@ tbody tr:hover{background:var(--card-2)}
   .pagehead__actions{gap:8px}
 }
 
+/* ==========================================================================
+   Rediseño móvil (<768px) — app nativa. Sólo afecta móviles; escritorio intacto.
+   ========================================================================== */
+@media (max-width: 767px){
+  :root{--side-gap:10px}
+
+  /* Navbar inferior tipo app: 4 pestañas principales + Más */
+  .tabbar{display:flex;justify-content:space-around;overflow:visible;padding:6px 2px;gap:2px}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabbar .snav__item{width:auto;flex:none;min-width:0;height:auto;padding:8px 6px;gap:5px;border-radius:14px;font-size:11px}
+  .tabbar .snav__item span{font-size:10px;line-height:1.1;opacity:1;white-space:normal}
+  .tabbar .snav__item svg{width:22px;height:22px}
+  .tabbar .snav__item:hover{background:var(--card-3)}
+
+  /* "Más" drawer para el resto de vistas */
+  .tabbar__more{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;padding:10px}
+  .tabbar__more.is-open{display:flex}
+  .tabbar__more__panel{background:var(--panel);width:min(92vw,340px);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:18px 16px;box-shadow:var(--shadow-lg);max-height:80dvh;overflow:auto;animation:slideUp .25s var(--ease) both}
+  @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+  .tabbar__more__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .tabbar__more__head h3{font-size:var(--fs-lg);font-weight:650}
+  .tabbar__more__list{display:flex;flex-direction:column;gap:6px}
+  .tabbar__more__btn{width:100%;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;font-size:var(--fs-sm);font-weight:650;color:var(--ink);background:transparent;border:1px solid var(--line-2);text-align:left}
+  .tabbar__more__btn:hover{background:var(--card-2)}
+
+  /* Estructura: sidebar oculto, col ocupa todo el ancho */
+  .side{display:none}
+  .col{margin-left:0}
+  .main{padding:8px 12px calc(96px + env(safe-area-inset-bottom,0px));flex:1}
+
+  /* Top bar móvil: migas ocultas, tasa sin texto, acción venta destacada */
+  .top{padding:8px 10px 0}
+  .top__in{min-height:54px;padding:8px 10px;gap:8px}
+  .crumbs{display:none}
+  .spacer{display:none}
+  .rate{font-size:var(--fs-micro);padding:0 10px;height:40px;min-width:0}
+  .rate__text{display:none}
+  .rate__dot{width:7px;height:7px}
+  .iconbtn{width:42px;height:42px}
+  .iconbtn svg{width:20px;height:20px}
+  .pagehead{margin:10px 0 14px}
+  .pagehead h1{font-size:var(--fs-lg)}
+  .pagehead__actions{width:100%;gap:8px}
+  .pagehead__actions .btn{flex:1;height:48px}
+
+  /* Venta: carrito apilado bajo productos, áreas táctiles grandes */
+  .sell{grid-template-columns:1fr;gap:12px}
+  .cart{position:static;max-height:none;padding:14px;border-radius:var(--r-lg)}
+  .products{grid-template-columns:repeat(2,1fr);gap:10px}
+  .product{min-height:128px;padding:12px;border-radius:var(--r-md)}
+  .product__img,.product__icon{height:72px}
+  .citem{padding:12px}
+  .citem__ctrls button,.citem__ctrls .iconbtn{width:44px;height:44px}
+  .qty,.unit{height:44px;font-size:var(--fs-sm)}
+  .paymethods{grid-template-columns:1fr}
+  .paymethods .btn{height:48px;font-size:var(--fs-sm)}
+  .totalrow--big{font-size:var(--fs-kpi)}
+
+  /* Tablas → tarjetas apilables en móvil (sin desbordamiento) */
+  .tablewrap{font-size:var(--fs-xs)}
+  table{min-width:auto;width:100%}
+  th,td{padding:10px 8px}
+  .mob-card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-md);background:var(--card-2);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+  .mob-card__row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .mob-card__label{font-size:var(--fs-xs);color:var(--muted);font-weight:700;white-space:nowrap}
+  .mob-card__value{font-size:var(--fs-sm);font-weight:650;color:var(--ink);text-align:right}
+
+  /* Diálogos ancho completo en móvil */
+  .dlg{width:100%;max-width:none;margin:8px}
+  .dlg::backdrop{background:#020613cc}
+  .dlg__in{padding:18px;border-radius:var(--r-xl);max-height:88dvh}
+  .dlg__foot{flex-direction:column-reverse;gap:8px}
+  .dlg__foot .btn{width:100%;height:50px;font-size:var(--fs-base)}
+
+  /* Formularios: inputs sin zoom en iOS */
+  input,select,textarea{font-size:16px;height:50px}
+
+  /* KPI apilado */
+  .grid--kpi{grid-template-columns:1fr}
+  .kpi{min-height:auto}
+  .kpi__value{font-size:var(--fs-kpi)}
+
+  /* Hero apilado */
+  .grid--hero{grid-template-columns:1fr}
+  .hero{min-height:auto}
+
+  /* Rejillas de catálogo/galería */
+  .gallery{grid-template-columns:repeat(2,1fr);gap:10px}
+  .gitem img{height:110px}
+  .products{grid-template-columns:repeat(2,1fr);gap:10px}
+
+  /* Píldoras y mensajería: sin desbordar */
+  .pill{max-width:100%;white-space:normal}
+  .userpill,.pill{overflow:visible}
+
+  /* Botones de acción principales full-width en móvil */
+  .btn--block,.pagehead__actions .btn--primary{width:100%}
+
+  /* Asegurar sin desbordamiento horizontal en móvil */
+  html,body{overflow-x:hidden!important}
+  .app{overflow-x:hidden}
+}
+
+@media (max-width: 520px){
+  .products{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr}
+  .gitem img{height:100px}
+}
+
 /* ---------- Movimiento reducido ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
