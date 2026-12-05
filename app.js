@@ -36,7 +36,7 @@
     { g: 'NEGOCIO', v: 'ajustes', i: 'settings', t: 'Ajustes' }
   ];
 
-  var ui = window.__ui = {
+  var ui = {
     auth: false, view: 'resumen', sideOpen: false, buscar: '', cat: 'Todas',
     cart: [], pagos: [], descGlobal: 0, clienteId: '', credito: false, holdId: null,
     editProductId: null, editUserId: null, reportRange: '7', monedaVenta: 'USD', showDesc: false, metodoPago: 'efectivo_bs', rateStatus: 'ok', guideStep: 0, guideOpen: false, catalogSearch: '',
@@ -751,10 +751,10 @@ function render(keepScroll) {
 
   function viewProductos() {
     var ed = ui.editProductId ? data.productos.filter(function (p) { return p.id === ui.editProductId; })[0] : null;
-    var q = norm(ui.productQuery || '');
+    var q = String(ui.productQuery || '').toLowerCase().trim();
     var list = data.productos.filter(function (p) {
       if (!q) return true;
-      var hay = norm(p.nombre + ' ' + (p.codigo||'') + ' ' + (p.categoria||''));
+      var hay = (String(p.nombre||'') + ' ' + String(p.codigo||'') + ' ' + String(p.categoria||'')).toLowerCase().trim();
       return hay.indexOf(q) >= 0;
     });
     var rows = list.map(function (p) {
@@ -881,7 +881,7 @@ function render(keepScroll) {
       '<section class="card" style="margin-top:18px"><div class="card__head"><div><div class="card__title">Catálogo incluido de bodega</div><div class="card__sub">' + catalogo.length + ' imágenes disponibles. Busca y asigna la que quieras a cualquier producto.</div></div>' +
       '<span class="pill pill--info">' + catFil.length + ' imágenes</span></div>' +
       '<div class="field" style="margin-bottom:14px"><label for="cat-search">Buscar en catálogo</label><input id="cat-search" data-input="catalog-search" placeholder="Ej: harina, aceite, coca cola..." value="' + esc(ui.catalogSearch || '') + '"></div>' +
-      ((bajo && !qcat) ? '<div class="empty">' + ico('image') + '<div>Modo bajo rendimiento: escribe para buscar im?genes (se cargan pocas para evitar lentitud).</div></div>' : (catCards && catCards.length ? '<div class="gallery">' + catCards.join('') + '</div>' : '<div class="empty">' + ico('image') + '<div>No se encontraron im?genes en el cat?logo.</div></div>')) +
+      ((bajo && !qcat) ? '<div class="empty">' + ico('image') + '<div>Modo bajo rendimiento: escribe para buscar im?genes (se cargan pocas para evitar lentitud).</div></div>' : (Array.isArray(catCards) && catCards.length ? '<div class="gallery">' + catCards.join('') + '</div>' : '<div class="empty">' + ico('image') + '<div>No se encontraron im?genes en el cat?logo.</div></div>')) +
       '' +
       '</section>';
   }
