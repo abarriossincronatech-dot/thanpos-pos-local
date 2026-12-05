@@ -1,6 +1,6 @@
 /* ==========================================================================
    ThanPos ? Caja clara
-   JavaScript cl??sico (sin m??dulos, sin build) ? funciona con file://
+   JavaScript clásico (sin módulos, sin build) ? funciona con file://
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
   var METODOS = [
     { id: 'efectivo_usd', label: 'Efectivo USD', moneda: 'USD' },
     { id: 'efectivo_bs', label: 'Efectivo Bs', moneda: 'Bs' },
-    { id: 'pago_movil', label: 'Pago M??vil', moneda: 'Bs' },
+    { id: 'pago_movil', label: 'Pago Móvil', moneda: 'Bs' },
     { id: 'transferencia', label: 'Transferencia', moneda: 'Bs' },
     { id: 'tarjeta', label: 'Tarjeta', moneda: 'Bs' },
     { id: 'zelle', label: 'Zelle', moneda: 'USD' },
@@ -23,12 +23,12 @@
   ];
 
   var NAV = [
-    { g: 'OPERACI??N', v: 'resumen', i: 'home', t: 'Resumen' },
-    { g: 'OPERACI??N', v: 'vender', i: 'cart', t: 'Vender' },
-    { g: 'OPERACI??N', v: 'caja', i: 'cash', t: 'Caja' },
-    { g: 'OPERACI??N', v: 'clientes', i: 'users', t: 'Clientes' },
+    { g: 'OPERACIÓN', v: 'resumen', i: 'home', t: 'Resumen' },
+    { g: 'OPERACIÓN', v: 'vender', i: 'cart', t: 'Vender' },
+    { g: 'OPERACIÓN', v: 'caja', i: 'cash', t: 'Caja' },
+    { g: 'OPERACIÓN', v: 'clientes', i: 'users', t: 'Clientes' },
     { g: 'INVENTARIO', v: 'productos', i: 'box', t: 'Productos' },
-    { g: 'INVENTARIO', v: 'imagenes', i: 'image', t: 'Im??genes' },
+    { g: 'INVENTARIO', v: 'imagenes', i: 'image', t: 'Imágenes' },
     { g: 'INVENTARIO', v: 'entradas', i: 'truck', t: 'Entradas' },
     { g: 'INVENTARIO', v: 'alertas', i: 'alert', t: 'Alertas' },
     { g: 'NEGOCIO', v: 'reportes', i: 'chart', t: 'Reportes' },
@@ -55,7 +55,7 @@
     var c = String(cat || '').toLowerCase();
     if (c.indexOf('grano') >= 0 || c.indexOf('arroz') >= 0 || c.indexOf('harina') >= 0) return 'grain';
     if (c.indexOf('bebida') >= 0 || c.indexOf('refresco') >= 0) return 'drink';
-    if (c.indexOf('l??ct') >= 0 || c.indexOf('lact') >= 0 || c.indexOf('queso') >= 0 || c.indexOf('leche') >= 0) return 'milk';
+    if (c.indexOf('láct') >= 0 || c.indexOf('lact') >= 0 || c.indexOf('queso') >= 0 || c.indexOf('leche') >= 0) return 'milk';
     if (c.indexOf('pan') >= 0) return 'bread';
     if (c.indexOf('limp') >= 0 || c.indexOf('jab') >= 0) return 'clean';
     if (c.indexOf('carne') >= 0 || c.indexOf('pollo') >= 0) return 'meat';
@@ -115,7 +115,7 @@
   function debtMsg(c) {
     var usd = money(c.saldoUsd, 'USD');
     var bs = money(num(c.saldoUsd) * tasaValor(), 'Bs');
-    return 'Hola ' + (c.nombre || '') + ' ??\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cari??o.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, ac??rcate a ponerte al d??a 👋. ??Gracias por tu confianza! ??';
+    return 'Hola ' + (c.nombre || '') + ' ??\n\nTe escribimos de ' + (data.settings.razonSocial || 'la bodega') + ' con mucho cariño.\n\nTe recordamos amablemente que tienes un saldo pendiente de *' + usd + '* (' + bs + ').\n\nCuando puedas, acércate a ponerte al día ????. ¡Gracias por tu confianza! 🙌';
   }
   function toast(msg) {
     toastEl.textContent = msg;
@@ -178,15 +178,15 @@
       ],
       productos: [
         { id: 'p1', nombre: 'Arroz 1 kg', categoria: 'Granos', codigo: 'ARROZ1', precioUsd: 1.30, costoUsd: 0.95, unidad: 'un', stock: 40, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
-        { id: 'p2', nombre: 'Harina de ma??z 1 kg', categoria: 'Granos', codigo: 'HARINA1', precioUsd: 1.20, costoUsd: 0.88, unidad: 'un', stock: 25, stockMinimo: 6, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
+        { id: 'p2', nombre: 'Harina de maíz 1 kg', categoria: 'Granos', codigo: 'HARINA1', precioUsd: 1.20, costoUsd: 0.88, unidad: 'un', stock: 25, stockMinimo: 6, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
         { id: 'p3', nombre: 'Aceite 1 litro', categoria: 'Abarrotes', codigo: 'ACEITE1', precioUsd: 2.10, costoUsd: 1.55, unidad: 'l', stock: 18, stockMinimo: 5, ivaAplica: true, vence: false, proveedor: 'Mayorista Sur', activo: true },
         { id: 'p4', nombre: 'Frijoles 1 kg', categoria: 'Granos', codigo: 'FRIJOL1', precioUsd: 1.80, costoUsd: 1.32, unidad: 'un', stock: 12, stockMinimo: 4, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
-        { id: 'p5', nombre: 'Caf?? molido 250 g', categoria: 'Abarrotes', codigo: 'CAFE250', precioUsd: 3.00, costoUsd: 2.20, unidad: 'paq', stock: 20, stockMinimo: 5, ivaAplica: true, vence: true, proveedor: 'Mayorista Sur', activo: true },
-        { id: 'p6', nombre: 'Pan canilla', categoria: 'Panader??a', codigo: 'PAN', precioUsd: 0.80, costoUsd: 0.50, unidad: 'un', stock: 60, stockMinimo: 12, ivaAplica: true, vence: true, proveedor: 'Panader??a El Sol', activo: true },
-        { id: 'p7', nombre: 'Queso blanco', categoria: 'L??cteos', codigo: 'QUESO', precioUsd: 6.00, costoUsd: 4.80, unidad: 'kg', stock: 8.5, stockMinimo: 2, ivaAplica: true, vence: true, proveedor: 'L??cteos del Norte', activo: true },
-        { id: 'p8', nombre: 'Leche 1 litro', categoria: 'L??cteos', codigo: 'LECHE1', precioUsd: 1.40, costoUsd: 1.05, unidad: 'l', stock: 24, stockMinimo: 6, ivaAplica: true, vence: true, proveedor: 'L??cteos del Norte', activo: true },
-        { id: 'p9', nombre: 'Az??car 1 kg', categoria: 'Abarrotes', codigo: 'AZUCAR1', precioUsd: 1.10, costoUsd: 0.80, unidad: 'un', stock: 7, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Mayorista Sur', activo: true },
-        { id: 'p10', nombre: 'Jab??n de ba??o', categoria: 'Limpieza', codigo: 'JABON', precioUsd: 0.90, costoUsd: 0.55, unidad: 'un', stock: 35, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
+        { id: 'p5', nombre: 'Café molido 250 g', categoria: 'Abarrotes', codigo: 'CAFE250', precioUsd: 3.00, costoUsd: 2.20, unidad: 'paq', stock: 20, stockMinimo: 5, ivaAplica: true, vence: true, proveedor: 'Mayorista Sur', activo: true },
+        { id: 'p6', nombre: 'Pan canilla', categoria: 'Panadería', codigo: 'PAN', precioUsd: 0.80, costoUsd: 0.50, unidad: 'un', stock: 60, stockMinimo: 12, ivaAplica: true, vence: true, proveedor: 'Panadería El Sol', activo: true },
+        { id: 'p7', nombre: 'Queso blanco', categoria: 'Lácteos', codigo: 'QUESO', precioUsd: 6.00, costoUsd: 4.80, unidad: 'kg', stock: 8.5, stockMinimo: 2, ivaAplica: true, vence: true, proveedor: 'Lácteos del Norte', activo: true },
+        { id: 'p8', nombre: 'Leche 1 litro', categoria: 'Lácteos', codigo: 'LECHE1', precioUsd: 1.40, costoUsd: 1.05, unidad: 'l', stock: 24, stockMinimo: 6, ivaAplica: true, vence: true, proveedor: 'Lácteos del Norte', activo: true },
+        { id: 'p9', nombre: 'Azúcar 1 kg', categoria: 'Abarrotes', codigo: 'AZUCAR1', precioUsd: 1.10, costoUsd: 0.80, unidad: 'un', stock: 7, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Mayorista Sur', activo: true },
+        { id: 'p10', nombre: 'Jabón de baño', categoria: 'Limpieza', codigo: 'JABON', precioUsd: 0.90, costoUsd: 0.55, unidad: 'un', stock: 35, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Distribuidora Central', activo: true },
         { id: 'p11', nombre: 'Refresco 1 litro', categoria: 'Bebidas', codigo: 'REFRESCO1', precioUsd: 1.00, costoUsd: 0.65, unidad: 'un', stock: 28, stockMinimo: 8, ivaAplica: true, vence: false, proveedor: 'Mayorista Sur', activo: true },
         { id: 'p12', nombre: 'Huevos (docena)', categoria: 'Abarrotes', codigo: 'HUEVOS12', precioUsd: 3.20, costoUsd: 2.45, unidad: 'paq', stock: 15, stockMinimo: 4, ivaAplica: true, vence: true, proveedor: 'Granja La Fe', activo: true }
       ],
@@ -196,9 +196,9 @@
         { id: 'l3', productoId: 'p6', cantidad: 30, costoUsd: 0.50, vencimiento: en(1), entrada: now }
       ],
       clientes: [
-        { id: 'c1', nombre: 'Jos?? P??rez', telefono: '0414-1112233', saldoUsd: 23, limiteUsd: 50, etiqueta: '', activo: true },
-        { id: 'c2', nombre: 'Mar??a G??mez', telefono: '0424-4445566', saldoUsd: 8, limiteUsd: 30, etiqueta: '', activo: true },
-        { id: 'c3', nombre: 'Se??ora Carmen', telefono: '0212-7778899', saldoUsd: 15, limiteUsd: 40, etiqueta: 'Moroso', activo: true },
+        { id: 'c1', nombre: 'José Pérez', telefono: '0414-1112233', saldoUsd: 23, limiteUsd: 50, etiqueta: '', activo: true },
+        { id: 'c2', nombre: 'María Gómez', telefono: '0424-4445566', saldoUsd: 8, limiteUsd: 30, etiqueta: '', activo: true },
+        { id: 'c3', nombre: 'Señora Carmen', telefono: '0212-7778899', saldoUsd: 15, limiteUsd: 40, etiqueta: 'Moroso', activo: true },
         { id: 'c4', nombre: 'Vecino del frente', telefono: '', saldoUsd: 0, limiteUsd: 20, etiqueta: '', activo: true }
       ],
       proveedores: [
@@ -256,7 +256,7 @@
         return r.json();
       })
       .then(function (arr) {
-        if (!Array.isArray(arr) || !arr.length) throw new Error('Respuesta vac??a');
+        if (!Array.isArray(arr) || !arr.length) throw new Error('Respuesta vacía');
         var ofi = arr.filter(function (x) { return x.fuente === 'oficial'; })[0];
         var par = arr.filter(function (x) { return x.fuente === 'paralelo'; })[0];
         var pick = function (x) { return num(x && (x.promedio != null ? x.promedio : x.venta)); };
@@ -272,7 +272,7 @@
       .catch(function (e) {
         ui.rateStatus = 'offline';
         render();
-        if (!silencioso) toast('Sin conexi??n: se mantiene la ??ltima tasa guardada');
+        if (!silencioso) toast('Sin conexión: se mantiene la última tasa guardada');
       })
       .then(function () { if (timer) clearTimeout(timer); });
   }
@@ -292,7 +292,7 @@
     save();
   }
 
-  /* -------------------------- C??lculos -------------------------- */
+  /* -------------------------- Cálculos -------------------------- */
 
   function buscarProducto(id) {
     return data.productos.filter(function (p) { return p.id === id; })[0] || null;
@@ -333,7 +333,7 @@
     var pagosBsUsd = 0, pagosDivisaEfectivoUsd = 0, pagosUsd = 0;
     ui.pagos.forEach(function (p) {
       var m = num(p.monto);
-      if (p.id === 'fiado') { pagosUsd = r2(pagosUsd + m); return; } // fiado: cr??dito, no IGTF
+      if (p.id === 'fiado') { pagosUsd = r2(pagosUsd + m); return; } // fiado: crédito, no IGTF
       if (p.moneda === 'Bs') { var ub = r2(m / tasa); pagosBsUsd = r2(pagosBsUsd + ub); pagosUsd = r2(pagosUsd + ub); }
       else {
         var ud = r2(m);
@@ -363,26 +363,26 @@
 
   
   var GUIDE_STEPS = [
-    { title:'Bienvenido a ThanPos', text:'Este es tu punto de venta local. Aquí? te explico lo b??sico para empezar. Puedes volver a ver esta gu??a cuando quieras desde Ajustes.', tip:'Todo se guarda en este navegador. Haz respaldos con frecuencia.' },
-    { title:'Vender r??pido', text:'En "Vender" busca productos por nombre o c??digo, t??calos para agregarlos al carrito. Puedes cambiar cantidades, usar USD o Bs, y cobrar con pagos mixtos.', tip:'Escanea o escribe el c??digo y presiona Enter para agregar r??pido.' },
-    { title:'Cobrar y dar vuelto', text:'Selecciona el m??todo de pago, escribe el monto recibido y presiona Enter o "Cobrar y guardar factura". El sistema calcula el cambio en $ y Bs autom??ticamente.', tip:'Para fiado, selecciona el cliente y usa el m??todo Fiado.' },
-    { title:'Productos, entradas e im??genes', text:'En "Productos" creas art??culos con costo, margen, precio y unidad. En "Entradas" registras compras en USD o Bs. En "Im??genes" puedes cargar fotos y asignarlas a productos.', tip:'El costo en Bs se convierte a USD con la tasa actual.' },
-    { title:'Caja, tasa y reportes', text:'Abre caja con tu fondo, registra salidas y cierra con arqueo por moneda/m??todo. La tasa BCV se puede actualizar o poner manual. En Reportes puedes ver ventas, exportar CSV y descargar respaldo JSON.', tip:'Antes de anular una venta, abre la caja para que el ajuste quede en el arqueo.' }
+    { title:'Bienvenido a ThanPos', text:'Este es tu punto de venta local. Aquí? te explico lo básico para empezar. Puedes volver a ver esta guía cuando quieras desde Ajustes.', tip:'Todo se guarda en este navegador. Haz respaldos con frecuencia.' },
+    { title:'Vender rápido', text:'En "Vender" busca productos por nombre o código, tócalos para agregarlos al carrito. Puedes cambiar cantidades, usar USD o Bs, y cobrar con pagos mixtos.', tip:'Escanea o escribe el código y presiona Enter para agregar rápido.' },
+    { title:'Cobrar y dar vuelto', text:'Selecciona el método de pago, escribe el monto recibido y presiona Enter o "Cobrar y guardar factura". El sistema calcula el cambio en $ y Bs automáticamente.', tip:'Para fiado, selecciona el cliente y usa el método Fiado.' },
+    { title:'Productos, entradas e imágenes', text:'En "Productos" creas artículos con costo, margen, precio y unidad. En "Entradas" registras compras en USD o Bs. En "Imágenes" puedes cargar fotos y asignarlas a productos.', tip:'El costo en Bs se convierte a USD con la tasa actual.' },
+    { title:'Caja, tasa y reportes', text:'Abre caja con tu fondo, registra salidas y cierra con arqueo por moneda/método. La tasa BCV se puede actualizar o poner manual. En Reportes puedes ver ventas, exportar CSV y descargar respaldo JSON.', tip:'Antes de anular una venta, abre la caja para que el ajuste quede en el arqueo.' }
   ];
   function renderGuide() {
     if (!ui.guideOpen) return '';
     var i = Math.max(0, Math.min(ui.guideStep, GUIDE_STEPS.length - 1));
     var s = GUIDE_STEPS[i];
     var dots = GUIDE_STEPS.map(function(_,idx){ return '<span class="guide-dot'+(idx===i?' is-active':'')+'"></span>'; }).join('');
-    return '<div class="guide" role="dialog" aria-modal="true" aria-label="Gu??a de uso">' +
+    return '<div class="guide" role="dialog" aria-modal="true" aria-label="Guía de uso">' +
       '<div class="guide__card">' +
-      '<div class="guide__head"><span class="pill pill--info">Gu??a ' + (i+1) + ' de ' + GUIDE_STEPS.length + '</span><button class="btn btn--sm" data-action="guide-close">Cerrar</button></div>' +
+      '<div class="guide__head"><span class="pill pill--info">Guía ' + (i+1) + ' de ' + GUIDE_STEPS.length + '</span><button class="btn btn--sm" data-action="guide-close">Cerrar</button></div>' +
       '<h2 class="guide__title">' + esc(s.title) + '</h2>' +
       '<p class="guide__text">' + esc(s.text) + '</p>' +
       '<div class="guide__tip"><b>Consejo:</b> ' + esc(s.tip) + '</div>' +
       '<div class="guide__dots">' + dots + '</div>' +
       '<div class="guide__actions">' +
-        (i>0 ? '<button class="btn" data-action="guide-prev">Atr??s</button>' : '<span></span>') +
+        (i>0 ? '<button class="btn" data-action="guide-prev">Atrás</button>' : '<span></span>') +
         (i < GUIDE_STEPS.length-1 ? '<button class="btn btn--primary" data-action="guide-next">Siguiente</button>' : '<button class="btn btn--primary" data-action="guide-done">?Listo!</button>') +
       '</div></div></div>';
   }
@@ -395,7 +395,7 @@ function render(keepScroll) {
       '<div class="login__brand"><div class="brand">' + ico('shield') + '</div>' +
       '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Panel Super Admin ? control de negocios</p></div></div>' +
       '<div id="sa-login-wrap">' + (extraViews['superadmin'] ? extraViews['superadmin']() : '<div class="empty">Cargando módulo…</div>') + '</div>' +
-      '<button class="btn btn--ghost" data-action="back-login" style="margin-top:10px">Volver al inicio de sesi??n</button>' +
+      '<button class="btn btn--ghost" data-action="back-login" style="margin-top:10px">Volver al inicio de sesión</button>' +
       '</div></div>';
     if (keepScroll) window.scrollTo(0, sy); return;
   }
@@ -420,12 +420,12 @@ function render(keepScroll) {
         return '<option value="' + esc(u.id) + '"' + (u.id === data.usuarioActivo ? ' selected' : '') + '>' + label + '</option>';
       }).join('') +
       '</select></div>' +
-      '<div class="field"><label for="login-pin">PIN de 4 d??gitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="👋👋👋" autocomplete="off"></div>' +
+      '<div class="field"><label for="login-pin">PIN de 4 dígitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="????????????" autocomplete="off"></div>' +
       '<label class="perf-toggle login__perf"><input type="checkbox" id="login-perf"' + (bajo ? ' checked' : '') + ' data-change="perf-mode"> ' +
       'Equipo de bajo rendimiento (Canaima / PC lenta)</label>' +
-      '<div class="field__hint">Act??valo si la pantalla va lenta: quita efectos, animaciones y cristal para ahorrar recursos.</div>' +
+      '<div class="field__hint">Actívalo si la pantalla va lenta: quita efectos, animaciones y cristal para ahorrar recursos.</div>' +
       '<button class="btn btn--primary btn--block" data-action="login">' + ico('lock') + ' Entrar al sistema</button>' +
-      '<div class="login__hint">Predeterminado: Administrador ? PIN 1234. C??mbialo en Ajustes ??? Usuarios.</div>' +
+      '<div class="login__hint">Predeterminado: Administrador ? PIN 1234. Cámbialo en Ajustes ??? Usuarios.</div>' +
       '<div class="login__hint">Tus datos quedan guardados en este navegador.</div>' +
       '<button class="btn btn--ghost btn--block" data-action="go-superadmin" style="margin-top:4px">' + ico('shield') + ' Acceso Super Admin</button>' +
     '</div></div>';
@@ -438,7 +438,7 @@ function render(keepScroll) {
       groups.push('<button class="snav__item"' + active + ' data-action="nav" data-view="' + n.v + '">' + ico(n.i) + '<span>' + n.t + '</span></button>');
     });
     var u = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
-    return '<aside class="side' + (ui.sideOpen ? ' is-open' : '') + '" aria-label="Navegaci??n principal">' +
+    return '<aside class="side' + (ui.sideOpen ? ' is-open' : '') + '" aria-label="Navegación principal">' +
       '<div class="side__head"><button class="brand" data-action="toggle-side" aria-label="Expandir o colapsar menú?"><img src="icon.svg" alt="ThanPos" width="28" height="28" style="display:block;border-radius:8px"></button>' +
       '<span class="side__name">ThanPos</span></div>' +
       '<nav class="snav">' + groups.join('') + '</nav>' +
@@ -459,10 +459,10 @@ function render(keepScroll) {
     return '<header class="top"><div class="top__in">' +
       '<div class="crumbs">ThanPos <span>???</span> <b>' + esc(title) + '</b></div><div class="spacer"></div>' +
       '<div class="rate' + (off ? ' is-off' : '') + '" aria-live="polite" title="' + esc(tasaTexto()) + '">' +
-      '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexi??n' : esc(tasaTexto())) + '</span></div>' +
+      '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexión' : esc(tasaTexto())) + '</span></div>' +
       '<button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
       '<button class="iconbtn" data-action="toggle-theme" aria-label="Cambiar tema" title="Cambiar tema">' + ico(data.settings.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
-      '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' · ' + esc(u ? u.nombre : '') + '</span>' +
+      '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' ?? ' + esc(u ? u.nombre : '') + '</span>' +
       '<button class="btn btn--primary" data-action="nav" data-view="vender">' + ico('plus') + ' Nueva venta</button>' +
       '</div></header>';
   }
@@ -519,7 +519,7 @@ function render(keepScroll) {
     }).slice(0, 6);
     var act = data.audit.slice(0, 6).map(function (a) {
       return '<div class="row"><div class="avatar">' + ico('clock') + '</div><div class="row__main">' +
-        '<div class="row__title">' + esc(a.accion) + '</div><div class="row__sub">' + esc(a.detalle) + ' · ' + fechaHora(a.fecha) + '</div></div></div>';
+        '<div class="row__title">' + esc(a.accion) + '</div><div class="row__sub">' + esc(a.detalle) + ' ?? ' + fechaHora(a.fecha) + '</div></div></div>';
     }).join('');
     return head('Resumen de hoy', 'Todo lo que pasa en la bodega, en un solo vistazo.',
       '<button class="btn" data-action="nav" data-view="reportes">' + ico('chart') + ' Ver reportes</button>' +
@@ -532,26 +532,26 @@ function render(keepScroll) {
       '<div class="hero__foot"><span class="pill pill--good">' + ico('check') + ' ' + vh.length + ' ventas</span>' +
       '<span class="pill pill--info">' + esc(tasaTexto()) + '</span></div></div></section>' +
       '<section class="card tint" style="--tile:#5ce6ad16"><div class="kpi">' +
-      '<div class="kpi__label">Caja abierta</div><div class="kpi__value">' + (turnoAbierto() ? 'S??' : 'NO') + '</div>' +
+      '<div class="kpi__label">Caja abierta</div><div class="kpi__value">' + (turnoAbierto() ? 'Sí' : 'NO') + '</div>' +
       '<div class="kpi__meta">' + (turnoAbierto() ? 'Turno iniciado ' + fechaHora(turnoAbierto().apertura) : 'Abre la caja antes de cobrar') + '</div>' +
       '<button class="btn btn--sm" data-action="nav" data-view="caja">' + ico('cash') + ' Ir a caja</button></div></section>' +
       '</div>' +
       '<div class="grid grid--kpi">' +
       kpi('Clientes por cobrar', money(fiado, 'USD'), data.clientes.filter(function (c) { return num(c.saldoUsd) > 0; }).length + ' clientes con saldo', '#ffd06b14') +
-      kpi('Productos con stock bajo', String(bajo.length), 'Revisa la lista de reposici??n', '#ff8b9a12') +
+      kpi('Productos con stock bajo', String(bajo.length), 'Revisa la lista de reposición', '#ff8b9a12') +
       kpi('Ticket promedio', money(vh.length ? total / vh.length : 0, 'USD'), 'Ventas de hoy', '#78d2ff12') +
-      kpi('Tasa del d??a', 'Bs ' + tasaValor().toLocaleString('es-VE', { maximumFractionDigits: 2 }), tasaLabel() + ' · ' + (ui.rateStatus === 'ok' ? 'en vivo' : 'guardada'), '#4d7cff12') +
+      kpi('Tasa del día', 'Bs ' + tasaValor().toLocaleString('es-VE', { maximumFractionDigits: 2 }), tasaLabel() + ' ?? ' + (ui.rateStatus === 'ok' ? 'en vivo' : 'guardada'), '#4d7cff12') +
       '</div>' +
       '<div class="grid grid--2">' +
-      '<section class="card"><div class="card__head"><div><div class="card__title">Ventas de los ??ltimos 7 d??as</div>' +
-      '<div class="card__sub">Total diario en d??lares</div></div></div><div class="bars">' + barras + '</div></section>' +
+      '<section class="card"><div class="card__head"><div><div class="card__title">Ventas de los últimos 7 días</div>' +
+      '<div class="card__sub">Total diario en dólares</div></div></div><div class="bars">' + barras + '</div></section>' +
       '<section class="card"><div class="card__head"><div><div class="card__title">Actividad reciente</div>' +
-      '<div class="card__sub">Qui??n hizo qu?? y cu??ndo</div></div></div><div class="row" style="flex-direction:column;align-items:stretch;gap:14px">' + (act || '<div class="empty">Sin actividad todav??a</div>') + '</div></section>' +
+      '<div class="card__sub">Quién hizo qué y cuándo</div></div></div><div class="row" style="flex-direction:column;align-items:stretch;gap:14px">' + (act || '<div class="empty">Sin actividad todavía</div>') + '</div></section>' +
       '</div>' +
       '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Productos en riesgo</div>' +
-      '<div class="card__sub">Stock al o por debajo del m??nimo</div></div>' +
+      '<div class="card__sub">Stock al o por debajo del mínimo</div></div>' +
       '<button class="btn btn--sm" data-action="nav" data-view="alertas">' + ico('alert') + ' Ver alertas</button></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th class="num">Stock</th><th class="num">M??nimo</th><th>Estado</th></tr></thead><tbody>' +
+      '<div class="tablewrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Estado</th></tr></thead><tbody>' +
       (riesgos.length ? riesgos.map(function (p) {
         return '<tr><td><div class="row"><div class="avatar">' + ico('box') + '</div><div class="row__main"><div class="row__title">' + esc(p.nombre) + '</div>' +
           '<div class="row__sub">' + esc(p.categoria) + '</div></div></div></td><td>' + esc(p.unidad) + '</td>' +
@@ -597,21 +597,21 @@ function render(keepScroll) {
         '<button class="btn btn--sm" data-action="desc-item" data-idx="' + idx + '">Desc.</button></div></div>';
     }).join('') : '<div class="empty">' + ico('cart') + '<div>Busca un producto para empezar la venta</div></div>';
     var payRows = ui.pagos.map(function (p, idx) {
-      return '<div class="payrow"><span>' + esc(p.label) + ' · ' + esc(p.moneda) + '</span><span>' + money(p.monto, p.moneda) +
+      return '<div class="payrow"><span>' + esc(p.label) + ' ?? ' + esc(p.moneda) + '</span><span>' + money(p.monto, p.moneda) +
         ' <button class="btn btn--sm btn--bad" data-action="remove-pay" data-idx="' + idx + '" aria-label="Quitar pago">??</button></span></div>';
     }).join('');
     var holds = data.holds.length ? '<div class="holds"><div class="card__title" style="font-size:var(--fs-sm);margin-bottom:8px">Ventas en espera</div>' +
       data.holds.map(function (h) {
-        return '<div class="hold"><span>' + esc(h.nota || h.fecha) + ' · ' + money(h.totalUsd, 'USD') + '</span>' +
+        return '<div class="hold"><span>' + esc(h.nota || h.fecha) + ' ?? ' + money(h.totalUsd, 'USD') + '</span>' +
           '<button class="btn btn--sm" data-action="recover-hold" data-id="' + esc(h.id) + '">Recuperar</button></div>';
       }).join('') + '</div>' : '';
     var cambioSugerido = c.cambio > 0.005 ? c.cambio : 0;
     var sugerencia = cambioSugerido ? 'Sugerencia: ' + money(Math.floor(cambioSugerido * 100) / 100, 'USD') +
       ' y el resto en Bs (' + money((cambioSugerido - Math.floor(cambioSugerido * 100) / 100) * tasaValor(), 'Bs') + ')' : '';
-    return head('Vender', 'Busca por nombre o c??digo. Puedes escribir cantidades con decimales.',
+    return head('Vender', 'Busca por nombre o código. Puedes escribir cantidades con decimales.',
       '<button class="btn" data-action="hold-sale">' + ico('archive') + ' Dejar en espera</button>') +
       '<div class="sell"><section>' +
-      '<div class="searchbox">' + ico('search') + '<input id="buscar-producto" data-input="buscar" placeholder="Buscar arroz, queso, c??digo???" value="' + esc(ui.buscar) + '">' +
+      '<div class="searchbox">' + ico('search') + '<input id="buscar-producto" data-input="buscar" placeholder="Buscar arroz, queso, código..." value="' + esc(ui.buscar) + '">' +
       '<span class="kbd">F2</span></div>' +
       '<div class="chips">' + cats.map(function (cat) {
         return '<button class="chip' + (ui.cat === cat ? ' is-active' : '') + '" data-action="cat" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
@@ -622,7 +622,7 @@ function render(keepScroll) {
         return '<button class="product' + (low ? ' is-low' : '') + '" data-action="add-product" data-id="' + esc(p.id) + '">' +
           media +
           '<div class="product__name">' + esc(p.nombre) + '</div>' +
-          '<div class="product__meta">' + esc(p.categoria) + ' · ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
+          '<div class="product__meta">' + esc(p.categoria) + ' ?? ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
           '<div class="product__price">' + (ui.monedaVenta==='Bs' ? money(num(p.precioUsd)*tasaValor(),'Bs') : money(p.precioUsd,'USD')) + '</div>' +
           '<div class="product__bs">' + (ui.monedaVenta==='Bs' ? money(p.precioUsd,'USD') : money(num(p.precioUsd)*tasaValor(),'Bs')) + '</div></button>';
       }).join('') : '<div class="empty">' + ico('search') + '<div>No hay productos con ese nombre</div></div>') + '</div>' +
@@ -639,12 +639,12 @@ function render(keepScroll) {
       (ui.showDesc
         ? '<div class="field"><label for="desc-global">Descuento global (USD)</label><input id="desc-global" data-input="desc-global" inputmode="decimal" value="' + esc(ui.descGlobal || '') + '" placeholder="0,00"></div><div style="height:8px"></div><button class="btn btn--sm" data-action="toggle-desc">Ocultar descuento</button><div style="height:12px"></div>'
         : '<button class="btn btn--sm" data-action="toggle-desc">' + ico('plus') + ' Agregar descuento (opcional)</button><div style="height:12px"></div>') +
-      '<div class="field"><label>M??todo de pago</label><div class="btn-group" id="pay-methods">' + METODOS.map(function(m){ return '<button type="button" class="btn btn--sm' + (ui.metodoPago===m.id?' is-active':'') + '" data-action="set-pay-method" data-value="' + m.id + '">' + esc(m.label) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><label>Método de pago</label><div class="btn-group" id="pay-methods">' + METODOS.map(function(m){ return '<button type="button" class="btn btn--sm' + (ui.metodoPago===m.id?' is-active':'') + '" data-action="set-pay-method" data-value="' + m.id + '">' + esc(m.label) + '</button>'; }).join('') + '</div></div>' +
       '<div style="height:10px"></div>' +
       '<div class="split"><div class="field"><label for="pay-amount" id="pay-amount-label">Monto (' + ((METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{}).moneda||'USD') + ')</label><input id="pay-amount" data-input="pay-amount" inputmode="decimal" placeholder="0,00"></div>' +
       '<div class="field"><label>&nbsp;</label><button class="btn btn--block" data-action="add-pay">' + ico('plus') + ' Agregar pago</button></div></div>' +
       '<div class="pays">' + payRows + '</div>' +
-      '<div class="field"><label for="sale-client">Cliente (para fiado / cr??dito)</label><div class="row" style="gap:8px"><select id="sale-client" style="flex:1"><option value="">Sin cliente</option>' + clientOptions + '</select><button class="btn btn--sm" data-action="new-client-sale" aria-label="Crear cliente">' + ico('plus') + ' Nuevo</button></div></div>' +
+      '<div class="field"><label for="sale-client">Cliente (para fiado / crédito)</label><div class="row" style="gap:8px"><select id="sale-client" style="flex:1"><option value="">Sin cliente</option>' + clientOptions + '</select><button class="btn btn--sm" data-action="new-client-sale" aria-label="Crear cliente">' + ico('plus') + ' Nuevo</button></div></div>' +
       '<div class="vuelto-box" style="margin-top:10px;padding:14px;border-radius:12px;background:var(--surface-2,#f1f5f9);border:1px solid var(--border,#dbe3ef)">' +
       '<div style="font-size:13px;color:var(--muted,#64748b);font-weight:700;margin-bottom:6px">Cambio a devolver</div>' +
       '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:baseline">' +
@@ -690,7 +690,7 @@ function render(keepScroll) {
         '<div style="height:16px"></div><button class="btn btn--primary btn--block" data-action="open-shift">' + ico('cash') + ' Abrir caja</button>' +
         '<div class="field__hint" style="margin-top:12px">El fondo queda guardado y se usa para calcular el cierre.</div></section>' +
         '<section class="card"><div class="card__head"><div class="card__title">Turnos cerrados</div></div>' +
-        (historial ? '<div class="tablewrap"><table><thead><tr><th>Apertura</th><th>Cajero</th><th>Fondo</th><th>Cierre</th></tr></thead><tbody>' + historial + '</tbody></table></div>' : '<div class="empty">A??n no hay turnos cerrados</div>') +
+        (historial ? '<div class="tablewrap"><table><thead><tr><th>Apertura</th><th>Cajero</th><th>Fondo</th><th>Cierre</th></tr></thead><tbody>' + historial + '</tbody></table></div>' : '<div class="empty">Aún no hay turnos cerrados</div>') +
         '</section></div>';
     }
     var exp = expected(t);
@@ -705,17 +705,17 @@ function render(keepScroll) {
     }).join('');
     return head('Caja abierta', 'Iniciada ' + fechaHora(t.apertura) + ' por ' + esc(t.usuarioNombre || ''),
       '<button class="btn btn--warn" data-action="close-shift">' + ico('check') + ' Cerrar caja</button>') +
-      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Cuadre por moneda y m??todo</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Moneda</th><th>M??todo</th><th class="num">Esperado</th><th>Declarado</th></tr></thead><tbody>' + (filas || '<tr><td colspan="4"><div class="empty">Sin movimientos</div></td></tr>') + '</tbody></table></div></section>' +
+      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Cuadre por moneda y método</div></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Moneda</th><th>Método</th><th class="num">Esperado</th><th>Declarado</th></tr></thead><tbody>' + (filas || '<tr><td colspan="4"><div class="empty">Sin movimientos</div></td></tr>') + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">Salida de caja</div></div>' +
-      '<div class="form-grid"><div class="field"><label for="salida-metodo">M??todo</label><select id="salida-metodo"><option>Efectivo USD</option><option>Efectivo Bs</option><option>Pago M??vil</option><option>Transferencia</option></select></div>' +
+      '<div class="form-grid"><div class="field"><label for="salida-metodo">Método</label><select id="salida-metodo"><option>Efectivo USD</option><option>Efectivo Bs</option><option>Pago Móvil</option><option>Transferencia</option></select></div>' +
       '<div class="field"><label for="salida-moneda">Moneda</label><select id="salida-moneda"><option>USD</option><option>Bs</option></select></div>' +
       '<div class="field"><label for="salida-monto">Monto</label><input id="salida-monto" inputmode="decimal" placeholder="0,00"></div>' +
       '<div class="field"><label for="salida-motivo">Motivo</label><input id="salida-motivo" placeholder="Ej. hielo"></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--block" data-action="add-salida">' + ico('minus') + ' Registrar salida</button>' +
-      '<div class="field__hint" style="margin-top:12px">La diferencia se calcula en la moneda donde ocurri??.</div></section></div>' +
-      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">??ltimos movimientos</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Hora</th><th>Tipo</th><th>M??todo / motivo</th><th class="num">Monto</th></tr></thead><tbody>' + (movs || '<tr><td colspan="4"><div class="empty">Sin movimientos</div></td></tr>') + '</tbody></table></div></section>';
+      '<div class="field__hint" style="margin-top:12px">La diferencia se calcula en la moneda donde ocurrió.</div></section></div>' +
+      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">últimos movimientos</div></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Hora</th><th>Tipo</th><th>Método / motivo</th><th class="num">Monto</th></tr></thead><tbody>' + (movs || '<tr><td colspan="4"><div class="empty">Sin movimientos</div></td></tr>') + '</tbody></table></div></section>';
   }
 
   /* --------------------------- Clientes --------------------------- */
@@ -723,10 +723,10 @@ function render(keepScroll) {
   function viewClientes() {
     var rows = data.clientes.map(function (c) {
       return '<tr><td><div class="row"><div class="avatar">' + esc(initials(c.nombre)) + '</div><div class="row__main">' +
-        '<div class="row__title">' + esc(c.nombre) + '</div><div class="row__sub">' + esc(c.telefono || 'Sin tel??fono') + '</div></div></div></td>' +
+        '<div class="row__title">' + esc(c.nombre) + '</div><div class="row__sub">' + esc(c.telefono || 'Sin teléfono') + '</div></div></div></td>' +
         '<td class="num">' + money(c.saldoUsd, 'USD') + '<div class="row__sub">' + money(num(c.saldoUsd)*tasaValor(),'Bs') + '</div></td>' +
         '<td class="num">' + money(c.limiteUsd, 'USD') + '<div class="row__sub">' + money(num(c.limiteUsd)*tasaValor(),'Bs') + '</div></td>' +
-        '<td>' + (c.etiqueta ? '<span class="pill pill--bad">' + esc(c.etiqueta) + '</span>' : '<span class="pill pill--good">Al d??a</span>') + '</td>' +
+        '<td>' + (c.etiqueta ? '<span class="pill pill--bad">' + esc(c.etiqueta) + '</span>' : '<span class="pill pill--good">Al día</span>') + '</td>' +
         '<td><div class="row" style="flex-wrap:wrap"><button class="btn btn--sm" data-action="abono" data-id="' + esc(c.id) + '">Abono</button>' +
         '<button class="btn btn--sm" data-action="estado-cliente" data-id="' + esc(c.id) + '">Estado</button>' +
         (num(c.saldoUsd)>0 ? '<button class="btn btn--sm" data-action="wa-deuda" data-id="' + esc(c.id) + '">' + ico('chat') + ' WhatsApp</button>' : '') +
@@ -734,19 +734,19 @@ function render(keepScroll) {
     }).join('');
     var deudores = data.clientes.filter(function(c){ return c.activo && num(c.saldoUsd)>0; });
     var recRows = deudores.map(function(c){
-      return '<tr><td>' + esc(c.nombre) + '</td><td>' + esc(c.telefono||'Sin tel??fono') + '</td><td class="num">' + money(c.saldoUsd,'USD') + '</td><td class="num">' + money(num(c.saldoUsd)*tasaValor(),'Bs') + '</td><td><button class="btn btn--sm" data-action="wa-deuda" data-id="' + esc(c.id) + '">' + ico('chat') + ' WhatsApp</button></td></tr>';
+      return '<tr><td>' + esc(c.nombre) + '</td><td>' + esc(c.telefono||'Sin teléfono') + '</td><td class="num">' + money(c.saldoUsd,'USD') + '</td><td class="num">' + money(num(c.saldoUsd)*tasaValor(),'Bs') + '</td><td><button class="btn btn--sm" data-action="wa-deuda" data-id="' + esc(c.id) + '">' + ico('chat') + ' WhatsApp</button></td></tr>';
     }).join('');
-    return head('Clientes y fiado', 'El fiado se lleva en d??lares; los abonos se convierten a la tasa del d??a.', '') +
+    return head('Clientes y fiado', 'El fiado se lleva en dólares; los abonos se convierten a la tasa del día.', '') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Lista de clientes</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Cliente</th><th class="num">Debe</th><th class="num">L??mite</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
+      '<div class="tablewrap"><table><thead><tr><th>Cliente</th><th class="num">Debe</th><th class="num">Límite</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">Nuevo cliente</div></div>' +
       '<div class="form-grid"><div class="field"><label for="cl-nombre">Nombre</label><input id="cl-nombre" placeholder="Nombre y apellido"></div>' +
-      '<div class="field"><label for="cl-tel">Tel??fono</label><input id="cl-tel" placeholder="0414-???"></div>' +
-      '<div class="field"><label for="cl-limite">L??mite USD</label><input id="cl-limite" inputmode="decimal" value="30"></div>' +
+      '<div class="field"><label for="cl-tel">Teléfono</label><input id="cl-tel" placeholder="0414-???"></div>' +
+      '<div class="field"><label for="cl-limite">Límite USD</label><input id="cl-limite" inputmode="decimal" value="30"></div>' +
       '<div class="field"><label for="cl-etiqueta">Etiqueta</label><select id="cl-etiqueta"><option value="">Ninguna</option><option>Moroso</option><option>Preferido</option></select></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="add-client">' + ico('plus') + ' Guardar cliente</button></section></div>' +
       '<section class="card card--flush" style="margin-top:18px"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Recordatorios de cobro por WhatsApp</div><div class="card__sub">Mensaje amigable con monto en USD y Bs. Se abre WhatsApp con el texto listo; t? solo presionas enviar.</div></div><span class="pill pill--warn">' + deudores.length + ' pendientes</span></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Tel??fono</th><th class="num">Debe USD</th><th class="num">Debe Bs</th><th>Acci??n</th></tr></thead><tbody>' + (recRows || '<tr><td colspan="5"><div class="empty">No hay clientes con saldo pendiente</div></td></tr>') + '</tbody></table></div></section>';
+      '<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Debe USD</th><th class="num">Debe Bs</th><th>Acción</th></tr></thead><tbody>' + (recRows || '<tr><td colspan="5"><div class="empty">No hay clientes con saldo pendiente</div></td></tr>') + '</tbody></table></div></section>';
   }
 
   /* -------------------------- Productos -------------------------- */
@@ -765,7 +765,7 @@ function render(keepScroll) {
         '<button class="btn btn--sm btn--good" data-action="quick-stock" data-id="' + esc(p.id) + '">+ Stock</button> ' +
         '<button class="btn btn--sm" data-action="toggle-product" data-id="' + esc(p.id) + '">' + (p.activo ? 'Desactivar' : 'Activar') + '</button></td>' +
         '<td><div class="row">' + thumb + '<div class="row__main">' +
-        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin código') + ' · ' + esc(p.categoria) + '</div></div></div></td>' +
+        '<div class="row__title">' + esc(p.nombre) + '</div><div class="row__sub">' + esc(p.codigo || 'Sin código') + ' ?? ' + esc(p.categoria) + '</div></div></div></td>' +
         '<td>' + esc(p.unidad) + '</td><td class="num">' + money(p.precioUsd, 'USD') + '</td>' +
         '<td class="num">' + money(num(p.precioUsd) * tasaValor(), 'Bs') + '</td>' +
         '<td class="num">' + qty(p.stock) + '</td>' +
@@ -776,7 +776,7 @@ function render(keepScroll) {
     if (f.categoria && cats.indexOf(f.categoria) < 0) cats.push(f.categoria);
     var provs = proveedores();
     if (f.proveedor && provs.indexOf(f.proveedor) < 0) provs.push(f.proveedor);
-    return head('Productos', 'Precios en d??lares; equivalentes en Bs calculados con la tasa vigente.', '') +
+    return head('Productos', 'Precios en dólares; equivalentes en Bs calculados con la tasa vigente.', '') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Catálogo</div><div class="card__sub">' + list.length + ' de ' + data.productos.length + ' productos</div></div></div>' +
       '<div style="padding:0 20px 12px"><input id="product-search" class="input" placeholder="Buscar producto por nombre, código o categoría..." value="' + esc(ui.productQuery || '') + '" data-input="product-query"></div>' +
       '<div class="scrollx-top" id="prod-scroll-top"><div id="prod-scroll-top-inner"></div></div>' +
@@ -785,10 +785,10 @@ function render(keepScroll) {
       (ed ? '<button class="btn btn--sm" data-action="cancel-edit-product">Cancelar</button>' : '') + '</div>' +
       '<div class="form-grid">' +
       '<div class="field"><label for="pr-nombre">Nombre</label><input id="pr-nombre" value="' + esc(f.nombre) + '" placeholder="Ej. Arroz 1 kg"></div>' +
-      '<div class="field"><label for="pr-cat">Categor??a</label><select id="pr-cat">' + cats.map(function (c) { return '<option' + (f.categoria === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__nueva__">+ Nueva categor??a???</option></select>' +
-      '<input id="pr-cat-nueva" placeholder="Escribe la nueva categor??a" style="display:none;margin-top:8px"></div>' +
-      '<div class="field"><label for="pr-codigo">C??digo / barras</label><input id="pr-codigo" value="' + esc(f.codigo) + '" inputmode="text" autocomplete="off" placeholder="Escanea o escribe el c??digo">' +
-      '<div class="field__hint">Coloca el cursor aquí? y escanea; el c??digo no se escribir?? en otros campos.</div></div>' +
+      '<div class="field"><label for="pr-cat">Categoría</label><select id="pr-cat">' + cats.map(function (c) { return '<option' + (f.categoria === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__nueva__">+ Nueva categoría…</option></select>' +
+      '<input id="pr-cat-nueva" placeholder="Escribe la nueva categoría" style="display:none;margin-top:8px"></div>' +
+      '<div class="field"><label for="pr-codigo">Código / barras</label><input id="pr-codigo" value="' + esc(f.codigo) + '" inputmode="text" autocomplete="off" placeholder="Escanea o escribe el código">' +
+      '<div class="field__hint">Coloca el cursor aquí. y escanea; el código no se escribirá en otros campos.</div></div>' +
       '<div class="field"><label for="pr-costo">Costo USD</label><input id="pr-costo" data-input="pr-costo-usd" inputmode="decimal" value="' + esc(f.costoUsd) + '" placeholder="0,00"></div>' +
       '<div class="field"><label for="pr-costo-bs">Costo Bs</label><input id="pr-costo-bs" data-input="pr-costo-bs" inputmode="decimal" value="' + esc(f.costoUsd ? (num(f.costoUsd) * tasaValor()).toFixed(2) : '') + '" placeholder="0,00"></div>' +
       '<div class="field"><label for="pr-margen">Ganancia (%)</label><input id="pr-margen" data-input="pr-margen" inputmode="decimal" value="' + esc((f.margen != null ? num(f.margen) : (num(f.costoUsd)>0 ? (((num(f.precioUsd)/num(f.costoUsd))-1)*100).toFixed(2) : '') )) + '" placeholder="30"></div>' +
@@ -797,8 +797,8 @@ function render(keepScroll) {
       '<div class="field"><label>Unidad de medida</label><input type="hidden" id="pr-unidad" value="' + esc(f.unidad || 'un') + '">' +
       '<div class="btn-group" id="pr-unidad-group">' + ['un','kg','g','l','ml','paq','caja','m'].map(function(u){ return '<button type="button" class="btn btn--sm' + ((f.unidad||'un')===u?' is-active':'') + '" data-action="set-pr-unit" data-value="' + u + '">' + u + '</button>'; }).join('') + '</div></div>' +
       '<div class="field"><label for="pr-stock">Stock</label><input id="pr-stock" inputmode="decimal" value="' + esc(f.stock) + '"></div>' +
-      '<div class="field"><label for="pr-min">Stock m??nimo</label><input id="pr-min" inputmode="decimal" value="' + esc(f.stockMinimo) + '"></div>' +
-      '<div class="field"><label for="pr-prov">Proveedor</label><select id="pr-prov"><option value="">Sin proveedor</option>' + provs.map(function (pr) { return '<option' + (f.proveedor === pr ? ' selected' : '') + '>' + esc(pr) + '</option>'; }).join('') + '<option value="__nuevo__">+ Nuevo proveedor???</option></select>' +
+      '<div class="field"><label for="pr-min">Stock mínimo</label><input id="pr-min" inputmode="decimal" value="' + esc(f.stockMinimo) + '"></div>' +
+      '<div class="field"><label for="pr-prov">Proveedor</label><select id="pr-prov"><option value="">Sin proveedor</option>' + provs.map(function (pr) { return '<option' + (f.proveedor === pr ? ' selected' : '') + '>' + esc(pr) + '</option>'; }).join('') + '<option value="__nuevo__">+ Nuevo proveedor…</option></select>' +
       '<input id="pr-prov-nuevo" placeholder="Nombre del proveedor" style="display:none;margin-top:8px"></div>' +
       '<div class="field"><label for="pr-imagen">Imagen del producto (opcional)</label><input id="pr-imagen" type="file" accept="image/*" capture="environment" data-change="product-image">' +
       '<input type="hidden" id="pr-imagen-data" value="' + esc(f.imagen || '') + '">' +
@@ -809,7 +809,7 @@ function render(keepScroll) {
   }
 
 
-  /* -------------------------- Im??genes -------------------------- */
+  /* -------------------------- Imágenes -------------------------- */
 
   function resizeImageFile(file, maxW, cb) {
     var reader = new FileReader();
@@ -838,7 +838,7 @@ function render(keepScroll) {
     var sin = data.productos.filter(function (p) { return p.activo && !p.imagen; }).length;
     var cards = imgs.slice().reverse().map(function (im) {
       var prod = buscarProducto(im.productoId);
-      var sel = '<option value="">— Sin asignar —</option>' + data.productos.filter(function(p){return p.activo;}).map(function (p) {
+      var sel = '<option value="">??? Sin asignar ???</option>' + data.productos.filter(function(p){return p.activo;}).map(function (p) {
         return '<option value="' + esc(p.id) + '"' + (im.productoId === p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
@@ -858,7 +858,7 @@ function render(keepScroll) {
       var src = 'catalogo/' + file;
       var usedBy = data.productos.filter(function(p){ return p.imagen === src; })[0];
       var nice = file.replace(/\.[a-z0-9]+$/i,'').replace(/[_\-]+/g,' ');
-      var sel2 = '<option value="">— Asignar a producto —</option>' + data.productos.filter(function(p){return p.activo;}).map(function(p){
+      var sel2 = '<option value="">??? Asignar a producto ???</option>' + data.productos.filter(function(p){return p.activo;}).map(function(p){
         return '<option value="' + esc(p.id) + '"' + (usedBy && usedBy.id===p.id ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
       }).join('');
       return '<div class="gitem">' +
@@ -868,22 +868,22 @@ function render(keepScroll) {
         '</div>';
     }).join('');
 
-    return head('Im??genes de productos', 'Usa el cat??logo incluido o sube tus propias fotos. Asigna cualquier imagen a un producto.', '') +
+    return head('Imágenes de productos', 'Usa el catálogo incluido o sube tus propias fotos. Asigna cualquier imagen a un producto.', '') +
       '<div class="grid grid--2">' +
-      '<section class="card"><div class="card__head"><div class="card__title">Subir im??genes propias</div><span class="pill pill--info">' + imgs.length + ' propias</span></div>' +
+      '<section class="card"><div class="card__head"><div class="card__title">Subir imágenes propias</div><span class="pill pill--info">' + imgs.length + ' propias</span></div>' +
       '<div class="field"><label for="img-bulk">Selecciona una o varias fotos</label>' +
       '<input id="img-bulk" type="file" accept="image/*" multiple data-change="bulk-images"></div>' +
-      '<div class="field__hint" style="margin-top:10px">Consejo: toma las fotos con tu tel??fono y s??belas aquí?. Se comprimen autom??ticamente.</div>' +
+      '<div class="field__hint" style="margin-top:10px">Consejo: toma las fotos con tu teléfono y súbelas aquí.. Se comprimen automáticamente.</div>' +
       '<div style="height:12px"></div>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-action="auto-assign-images">' + ico('spark') + ' Auto-asignar por nombre</button>' +
       '<button class="btn btn--bad" data-action="clear-unassigned-images">' + ico('trash') + ' Borrar no asignadas</button></div>' +
-      '<div class="field__hint" style="margin-top:10px">' + sin + ' producto(s) a??n sin imagen.</div></section>' +
-      '<section class="card"><div class="card__head"><div class="card__title">Galer??a propia</div></div>' +
-      (cards ? '<div class="gallery">' + cards + '</div>' : '<div class="empty">' + ico('image') + '<div>No hay im??genes propias todav??a.</div></div>') +
+      '<div class="field__hint" style="margin-top:10px">' + sin + ' producto(s) aún sin imagen.</div></section>' +
+      '<section class="card"><div class="card__head"><div class="card__title">Galería propia</div></div>' +
+      (cards ? '<div class="gallery">' + cards + '</div>' : '<div class="empty">' + ico('image') + '<div>No hay imágenes propias todavía.</div></div>') +
       '</section></div>' +
-      '<section class="card" style="margin-top:18px"><div class="card__head"><div><div class="card__title">Cat??logo incluido de bodega</div><div class="card__sub">' + catalogo.length + ' im??genes disponibles. Busca y asigna la que quieras a cualquier producto.</div></div>' +
-      '<span class="pill pill--info">' + catFil.length + ' im??genes</span></div>' +
-      '<div class="field" style="margin-bottom:14px"><label for="cat-search">Buscar en cat??logo</label><input id="cat-search" data-input="catalog-search" placeholder="Ej: harina, aceite, coca cola..." value="' + esc(ui.catalogSearch || '') + '"></div>' +
+      '<section class="card" style="margin-top:18px"><div class="card__head"><div><div class="card__title">Catálogo incluido de bodega</div><div class="card__sub">' + catalogo.length + ' imágenes disponibles. Busca y asigna la que quieras a cualquier producto.</div></div>' +
+      '<span class="pill pill--info">' + catFil.length + ' imágenes</span></div>' +
+      '<div class="field" style="margin-bottom:14px"><label for="cat-search">Buscar en catálogo</label><input id="cat-search" data-input="catalog-search" placeholder="Ej: harina, aceite, coca cola..." value="' + esc(ui.catalogSearch || '') + '"></div>' +
       ((bajo && !qcat) ? '<div class="empty">' + ico('image') + '<div>Modo bajo rendimiento: escribe para buscar imágenes (se cargan pocas para evitar lentitud).</div></div>' : (Array.isArray(catCards) && catCards.length ? '<div class="gallery">' + catCards.join('') + '</div>' : '<div class="empty">' + ico('image') + '<div>No se encontraron imágenes en el catálogo.</div></div>')) +
       '' +
       '</section>';
@@ -896,7 +896,7 @@ function render(keepScroll) {
       return '<tr><td>' + esc(p ? p.nombre : '') + '</td><td class="num">' + qty(l.cantidad) + ' ' + esc(p ? p.unidad : '') + '</td>' +
         '<td class="num">' + money(l.costoUsd, 'USD') + '</td><td>' + esc(l.vencimiento || '???') + '</td><td>' + esc(l.proveedor || '') + '</td></tr>';
     }).join('');
-    return head('Entradas de mercanc??a', 'Cada compra crea un lote con costo y vencimiento.', '') +
+    return head('Entradas de mercancía', 'Cada compra crea un lote con costo y vencimiento.', '') +
       '<div class="grid grid--2"><section class="card"><div class="card__head"><div class="card__title">Registrar entrada</div></div>' +
       '<div class="form-grid"><div class="field"><label for="en-producto">Producto</label><select id="en-producto">' + opts + '</select></div>' +
       '<div class="field"><label for="en-cant">Cantidad</label><input id="en-cant" inputmode="decimal" placeholder="10"></div>' +
@@ -922,9 +922,9 @@ function render(keepScroll) {
     });
     var bajo = data.productos.filter(function (p) { return p.activo && num(p.stock) <= num(p.stockMinimo); });
     var opts = data.productos.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>'; }).join('');
-    return head('Alertas', 'Reposici??n, vencimientos y mermas: lo que se pierde si no se anota.', '') +
+    return head('Alertas', 'Reposición, vencimientos y mermas: lo que se pierde si no se anota.', '') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Stock bajo</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Stock</th><th class="num">M??nimo</th><th>Faltan</th></tr></thead><tbody>' +
+      '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Faltan</th></tr></thead><tbody>' +
       (bajo.length ? bajo.map(function (p) {
         return '<tr><td>' + esc(p.nombre) + '</td><td class="num">' + qty(p.stock) + '</td><td class="num">' + qty(p.stockMinimo) + '</td>' +
           '<td><span class="pill pill--warn">' + qty(Math.max(0, num(p.stockMinimo) - num(p.stock))) + ' ' + esc(p.unidad) + '</span></td></tr>';
@@ -932,15 +932,15 @@ function render(keepScroll) {
       '<section class="card"><div class="card__head"><div class="card__title">Registrar merma</div></div>' +
       '<div class="form-grid"><div class="field"><label for="me-producto">Producto</label><select id="me-producto">' + opts + '</select></div>' +
       '<div class="field"><label for="me-cant">Cantidad</label><input id="me-cant" inputmode="decimal" placeholder="1"></div>' +
-      '<div class="field"><label for="me-motivo">Motivo</label><input id="me-motivo" placeholder="Vencido / da??ado / conteo"></div></div>' +
+      '<div class="field"><label for="me-motivo">Motivo</label><input id="me-motivo" placeholder="Vencido / dañado / conteo"></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--warn btn--block" data-action="add-merma">' + ico('alert') + ' Descontar merma</button></section></div>' +
-      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Pr??ximos a vencer</div></div>' +
+      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Próximos a vencer</div></div>' +
       '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Lote</th><th>Vencimiento</th><th class="num">Costo</th></tr></thead><tbody>' +
       (vence.length ? vence.map(function (l) {
         var p = buscarProducto(l.productoId);
         return '<tr><td>' + esc(p ? p.nombre : '') + '</td><td class="num">' + qty(l.cantidad) + '</td>' +
           '<td><span class="pill pill--warn">' + esc(l.vencimiento) + '</span></td><td class="num">' + money(l.costoUsd, 'USD') + '</td></tr>';
-      }).join('') : '<tr><td colspan="4"><div class="empty">No hay lotes por vencer en 7 d??as</div></td></tr>') + '</tbody></table></div></section>';
+      }).join('') : '<tr><td colspan="4"><div class="empty">No hay lotes por vencer en 7 días</div></td></tr>') + '</tbody></table></div></section>';
   }
 
   /* -------------------------- Reportes -------------------------- */
@@ -962,8 +962,8 @@ function render(keepScroll) {
         '<td>' + esc(s.usuarioNombre || '') + '</td><td>' + (s.estado==='Anulada'?'<span class="pill pill--bad">Anulada</span>':'<span class="pill pill--ok">Cobrada</span>') + '</td>' +
         '<td>' + (s.estado!=='Anulada' && esAdmin() ? '<button class="btn btn--sm btn--bad" data-action="anular-venta" data-id="' + esc(s.id) + '">Anular</button>' : '') + '</td></tr>';
     }).join('');
-    return head('Reportes', 'Ventas, IVA, productos m??s vendidos y respaldo de tus datos.',
-      '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del d??a</button>' +
+    return head('Reportes', 'Ventas, IVA, productos más vendidos y respaldo de tus datos.',
+      '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del día</button>' +
       '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV</button>' +
       '<button class="btn" data-action="backup">' + ico('save') + ' Respaldo JSON</button>') +
       '<div class="grid grid--kpi">' +
@@ -974,14 +974,14 @@ function render(keepScroll) {
       '</div>' +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Facturas</div>' +
       '<select id="report-range" data-change="report-range" style="width:auto;height:42px">' +
-      [['7', '7 d??as'], ['30', '30 d??as'], ['90', '90 d??as'], ['todos', 'Todo']].map(function (o) {
+      [['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['todos', 'Todo']].map(function (o) {
         return '<option value="' + o[0] + '"' + (ui.reportRange === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<div class="tablewrap"><table><thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th class="num">USD</th><th class="num">Bs</th><th>Cajero</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="6"><div class="empty">No hay ventas en este periodo</div></td></tr>') + '</tbody></table></div></section>' +
-      '<section class="card"><div class="card__head"><div class="card__title">Productos m??s vendidos</div></div>' +
+      '<section class="card"><div class="card__head"><div class="card__title">Productos más vendidos</div></div>' +
       (topRows ? '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th></tr></thead><tbody>' + topRows + '</tbody></table></div>' : '<div class="empty">Sin datos</div>') +
-      '<div style="height:18px"></div><div class="card__title" style="font-size:var(--fs-sm)">Respaldo y restauraci??n</div>' +
+      '<div style="height:18px"></div><div class="card__title" style="font-size:var(--fs-sm)">Respaldo y restauración</div>' +
       '<div class="field__hint" style="margin:6px 0 12px">Guarda una copia completa en otro disco. Restaurar reemplaza todos los datos.</div>' +
       '<div class="row"><button class="btn btn--sm" data-action="backup">' + ico('download') + ' Descargar copia</button>' +
       '<label class="btn btn--sm" for="restore-file">' + ico('upload') + ' Restaurar JSON</label>' +
@@ -1005,20 +1005,20 @@ function render(keepScroll) {
     var logs = data.audit.slice(0, 12).map(function (a) {
       return '<tr><td>' + fechaHora(a.fecha) + '</td><td>' + esc(a.accion) + '</td><td>' + esc(a.detalle) + '</td></tr>';
     }).join('');
-    return head('Usuarios y auditor??a', 'Cada anulaci??n y cambio importante queda registrado.', '') +
+    return head('Usuarios y auditoría', 'Cada anulación y cambio importante queda registrado.', '') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Usuarios</div></div>' +
       '<div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">' + (u ? 'Editar usuario' : 'Nuevo usuario') + '</div>' +
       (u ? '<button class="btn btn--sm" data-action="cancel-edit-user">Cancelar</button>' : '') + '</div>' +
       '<div class="form-grid"><div class="field"><label for="us-nombre">Nombre</label><input id="us-nombre" value="' + esc(f.nombre) + '"></div>' +
-      '<div class="field"><label for="us-pin">PIN (4 d??gitos)</label><input id="us-pin" inputmode="numeric" maxlength="4" value="' + esc(f.pin) + '"></div>' +
+      '<div class="field"><label for="us-pin">PIN (4 dígitos)</label><input id="us-pin" inputmode="numeric" maxlength="4" value="' + esc(f.pin) + '"></div>' +
       '<div class="field"><label for="us-rol">Rol</label><select id="us-rol"><option value="cajero"' + (f.rol === 'cajero' ? ' selected' : '') + '>Cajero</option>' +
       '<option value="admin"' + (f.rol === 'admin' ? ' selected' : '') + '>Administrador</option></select></div>' +
       '<label class="check"><input type="checkbox" id="us-activo"' + (f.activo ? ' checked' : '') + '> Usuario activo</label></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="save-user">' + ico('save') + ' Guardar usuario</button>' +
       '<div class="field__hint" style="margin-top:10px">El PIN se guarda localmente: es control de caja, no seguridad bancaria.</div></section></div>' +
-      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Historial de auditor??a</div></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acci??n</th><th>Detalle</th></tr></thead><tbody>' + (logs || '<tr><td colspan="3"><div class="empty">Sin registros</div></td></tr>') + '</tbody></table></div></section>';
+      '<section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Historial de auditoría</div></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>' + (logs || '<tr><td colspan="3"><div class="empty">Sin registros</div></td></tr>') + '</tbody></table></div></section>';
   }
 
   /* -------------------------- Ajustes -------------------------- */
@@ -1028,16 +1028,16 @@ function render(keepScroll) {
     return head('Ajustes', 'Datos del negocio, tasa de cambio, apariencia y herramientas de prueba.', '') +
       '<div class="grid grid--2"><section class="card"><div class="card__head"><div class="card__title">Datos del negocio</div></div>' +
       '<div class="form-grid">' +
-      '<div class="field"><label for="aj-razon">Raz??n social</label><input id="aj-razon" value="' + esc(s.razonSocial) + '"></div>' +
+      '<div class="field"><label for="aj-razon">Razón social</label><input id="aj-razon" value="' + esc(s.razonSocial) + '"></div>' +
       '<div class="field"><label for="aj-rif">RIF</label><input id="aj-rif" value="' + esc(s.rif) + '"></div>' +
-      '<div class="field"><label for="aj-dir">Direcci??n</label><input id="aj-dir" value="' + esc(s.direccion) + '"></div>' +
-      '<div class="field"><label for="aj-tel">Tel??fono</label><input id="aj-tel" value="' + esc(s.telefono) + '"></div>' +
+      '<div class="field"><label for="aj-dir">Dirección</label><input id="aj-dir" value="' + esc(s.direccion) + '"></div>' +
+      '<div class="field"><label for="aj-tel">Teléfono</label><input id="aj-tel" value="' + esc(s.telefono) + '"></div>' +
       '<div class="field"><label for="aj-iva">IVA (%)</label><input id="aj-iva" inputmode="decimal" value="' + esc(s.iva) + '"></div>' +
       '<div class="field"><label for="aj-igtf">IGTF (%)</label><input id="aj-igtf" inputmode="decimal" value="' + esc(s.igtf) + '"></div>' +
       '<label class="check"><input type="checkbox" id="aj-igtf-on"' + (s.igtfActivo ? ' checked' : '') + '> Cobrar IGTF (solo sujetos pasivos especiales)</label>' +
       '<label class="check"><input type="checkbox" id="aj-glass"' + (s.glass !== false ? ' checked' : '') + '> Usar efecto cristal</label>' +
       '<label class="check"><input type="checkbox" id="aj-perf"' + (data.settings.rendimiento === 'bajo' ? ' checked' : '') + '> Modo equipo de bajo rendimiento (Canaima / PC lenta)</label>' +
-      '<div class="field"><label for="aj-papel">Ancho de impresora t??rmica</label><select id="aj-papel"><option value="58mm"' + (data.settings.papel==='58mm'?' selected':'') + '>58 mm (Xprinter / peque??a)</option><option value="80mm"' + (data.settings.papel==='80mm'?' selected':'') + '>80 mm</option></select></div></div>' +
+      '<div class="field"><label for="aj-papel">Ancho de impresora térmica</label><select id="aj-papel"><option value="58mm"' + (data.settings.papel==='58mm'?' selected':'') + '>58 mm (Xprinter / pequeña)</option><option value="80mm"' + (data.settings.papel==='80mm'?' selected':'') + '>80 mm</option></select></div></div>' +
       '<div style="height:14px"></div><button class="btn btn--primary btn--block" data-action="save-settings">' + ico('save') + ' Guardar ajustes</button></section>' +
       '<section class="card"><div class="card__head"><div class="card__title">Tasa de cambio</div>' +
       '<button class="btn btn--sm" data-action="refresh-rate">' + ico('refresh') + ' Actualizar ahora</button></div>' +
@@ -1049,20 +1049,20 @@ function render(keepScroll) {
       '<div class="field"><label>Usar para precios</label><select id="aj-modo"><option value="oficial"' + (t.modo === 'oficial' ? ' selected' : '') + '>Oficial BCV</option>' +
       '<option value="paralelo"' + (t.modo === 'paralelo' ? ' selected' : '') + '>Paralelo</option>' +
       '<option value="manual"' + (t.modo === 'manual' ? ' selected' : '') + '>Manual</option></select></div></div>' +
-      '<div class="field__hint" style="margin-top:10px">??ltima actualizaci??n: ' + esc(fechaHora(t.fecha)) + ' ? Origen: ' + esc(t.origen || 'local') + '</div>' +
+      '<div class="field__hint" style="margin-top:10px">última actualización: ' + esc(fechaHora(t.fecha)) + ' ? Origen: ' + esc(t.origen || 'local') + '</div>' +
       '<div style="height:14px"></div><button class="btn btn--block" data-action="save-rate">' + ico('check') + ' Guardar tasa elegida</button></section></div>' +
       '<section class="card"><div class="card__head"><div class="card__title">Herramientas de prueba</div></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:10px">' +
       '<button class="btn btn--warn" data-action="reset-demo">' + ico('refresh') + ' Reiniciar datos de prueba</button>' +
       '<button class="btn btn--bad" data-action="reset-empty">' + ico('trash') + ' Reinicio de cero (borrar todo)</button>' +
-      '<button class="btn" data-action="guide-open">' + ico('help') + ' Ver gu??a de uso</button>' +
+      '<button class="btn" data-action="guide-open">' + ico('help') + ' Ver guía de uso</button>' +
       '<button class="btn" data-action="download-print-bat">' + ico('download') + ' Descargar acceso impresión directa (.bat)</button>' +
       '<button class="btn btn--bad" data-action="clear-sales">' + ico('trash') + ' Borrar solo ventas</button>' +
       '<button class="btn" data-action="backup">' + ico('download') + ' Descargar respaldo</button>' +
       '<label class="btn" for="restore-file">' + ico('upload') + ' Restaurar JSON</label>' +
       '<input id="restore-file" type="file" accept=".json,application/json" data-change="restore" hidden>' +
-      '</div><div class="field__hint" style="margin-top:12px">"Datos de prueba" carga ejemplos. "Reinicio de cero" borra productos, clientes, ventas, im??genes y deja el sistema vac??o (conserva un usuario Administrador). Ambos piden doble confirmaci??n.</div>' +
-      '<div class="field__hint">Versi??n 1.0 ? ThanPos ? Datos guardados en este navegador (localStorage). Respalda tu copia con frecuencia.</div></section>';
+      '</div><div class="field__hint" style="margin-top:12px">"Datos de prueba" carga ejemplos. "Reinicio de cero" borra productos, clientes, ventas, imágenes y deja el sistema vacío (conserva un usuario Administrador). Ambos piden doble confirmación.</div>' +
+      '<div class="field__hint">Versión 1.0 ? ThanPos ? Datos guardados en este navegador (localStorage). Respalda tu copia con frecuencia.</div></section>';
   }
 
   /* --------------------------- Acciones --------------------------- */
@@ -1109,7 +1109,7 @@ function render(keepScroll) {
     }, 0);
     var fiadoUsd = esFiado ? Math.max(0, c.total - pagadoUsd) : 0;
     if (esFiado && !ui.clienteId) { rollbackPending(); toast('Selecciona el cliente para el fiado'); return; }
-    if (!esFiado && ui.pagos.length === 0) { rollbackPending(); toast('Agrega al menos un m??todo de pago'); return; }
+    if (!esFiado && ui.pagos.length === 0) { rollbackPending(); toast('Agrega al menos un método de pago'); return; }
     if (!esFiado && pagadoUsd + 0.01 < c.total) { rollbackPending(); toast('El pago no cubre el total: faltan ' + money(c.total - pagadoUsd, 'USD')); return; }
     var cambioUsd = !esFiado && c.cambio > 0.01 ? r2(c.cambio) : 0;
     var vueltoUsd = cambioUsd;
@@ -1121,7 +1121,7 @@ function render(keepScroll) {
     var usuario = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
     var cliente = data.clientes.filter(function (x) { return x.id === ui.clienteId; })[0];
     if (esFiado && cliente && num(cliente.saldoUsd) + fiadoUsd > num(cliente.limiteUsd)) {
-      toast('El cliente supera su l??mite de fiado'); return;
+      toast('El cliente supera su límite de fiado'); return;
     }
     var factura = 'F-' + String(data.settings.nextFactura++).padStart(6, '0');
     var items = ui.cart.map(function (it) {
@@ -1173,7 +1173,7 @@ function render(keepScroll) {
     }).join('');
     var pagos = v.pagos.map(function (p) { return '<div>' + esc(p.label) + ': ' + money(p.monto, p.moneda) + '</div>'; }).join('');
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
-      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' · ' + fechaHora(v.fecha) + '</div>' +
+      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' ?? ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
       '<table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>' + filas + '</tbody></table>' +
       '<div class="receipt__tot"><div>Subtotal: ' + money(v.subtotalUsd, 'USD') + '</div>' +
@@ -1209,7 +1209,7 @@ function render(keepScroll) {
       return '<tr><td>' + esc(s.factura) + '</td><td style="text-align:right">' + money(s.totalUsd, 'USD') + '</td></tr>';
     }).join('');
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b>' +
-      '<div>CIERRE DE VENTAS DEL D??A</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
+      '<div>CIERRE DE VENTAS DEL DÍA</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
       '<table><thead><tr><th>Factura</th><th style="text-align:right">Total</th></tr></thead><tbody>' + (filas || '<tr><td colspan="2">Sin ventas</td></tr>') + '</tbody></table>' +
       '<div class="receipt__tot">' +
       '<div>Ventas: ' + vs.length + '</div>' +
@@ -1217,9 +1217,9 @@ function render(keepScroll) {
       '<div>IVA: ' + money(iva, 'USD') + '</div>' +
       (igtf ? '<div>IGTF: ' + money(igtf, 'USD') + '</div>' : '') +
       (fiado ? '<div>Fiado: ' + money(fiado, 'USD') + '</div>' : '') +
-      '<div style="font-size:14px">TOTAL DEL D??A: ' + money(total, 'USD') + '</div>' +
+      '<div style="font-size:14px">TOTAL DEL DÍA: ' + money(total, 'USD') + '</div>' +
       '<div>Equiv. Bs: ' + money(total * tasaValor(), 'Bs') + '</div></div>' +
-      '<div style="margin-top:8px"><b>Por m??todo</b></div>' +
+      '<div style="margin-top:8px"><b>Por método</b></div>' +
       '<table><tbody>' + (filasMet || '<tr><td colspan="2">Sin pagos</td></tr>') + '</tbody></table>' +
       '<div class="receipt__foot">Reporte interno. No es documento fiscal.</div></div>';
   }
@@ -1294,7 +1294,7 @@ function render(keepScroll) {
     if (a === 'toggle-desc') { ui.showDesc = !ui.showDesc; render(true); return; }
     if (a === 'clear-cart') { if (ui.cart.length && confirm('??Vaciar el carrito actual?')) { resetCart(); render(true); } return; }
     if (a === 'new-client-sale') {
-      openDialog('Nuevo cliente (r??pido)', '<div class="form-grid"><div class="field"><label>Nombre</label><input id="nc-nombre" placeholder="Nombre y apellido"></div><div class="field"><label>Tel??fono</label><input id="nc-tel" placeholder="0414..."></div><div class="field"><label>L??mite USD</label><input id="nc-lim" data-input="nc-lim-usd" inputmode="decimal" value="30"></div></div>',
+      openDialog('Nuevo cliente (rápido)', '<div class="form-grid"><div class="field"><label>Nombre</label><input id="nc-nombre" placeholder="Nombre y apellido"></div><div class="field"><label>Teléfono</label><input id="nc-tel" placeholder="0414..."></div><div class="field"><label>Límite USD</label><input id="nc-lim" data-input="nc-lim-usd" inputmode="decimal" value="30"></div></div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="save-client-sale">Guardar y seleccionar</button>');
       return;
     }
@@ -1321,13 +1321,13 @@ function render(keepScroll) {
     }
 
     if (a === 'add-product') { addProduct(id); return; }
-    if (a === 'qty-minus') { if (ui.cart[idx]) { var itq=ui.cart[idx], pq=buscarProducto(itq.productId); var step=isDecimalUnit(itq.unidad)?0.1:1; itq.qty = normQty(Math.max(step, num(itq.qty)-step), itq.unidad); if(pq && itemBase(itq,pq)>num(pq.stock)){ itq.qty=normQty(num(pq.stock)/factor(itq.unidad,pq.unidad), itq.unidad); toast('Stock m??ximo: '+qty(pq.stock)); } } render(true); return; }
+    if (a === 'qty-minus') { if (ui.cart[idx]) { var itq=ui.cart[idx], pq=buscarProducto(itq.productId); var step=isDecimalUnit(itq.unidad)?0.1:1; itq.qty = normQty(Math.max(step, num(itq.qty)-step), itq.unidad); if(pq && itemBase(itq,pq)>num(pq.stock)){ itq.qty=normQty(num(pq.stock)/factor(itq.unidad,pq.unidad), itq.unidad); toast('Stock máximo: '+qty(pq.stock)); } } render(true); return; }
     if (a === 'qty-plus') { if (ui.cart[idx]) { var itq2=ui.cart[idx], pq2=buscarProducto(itq2.productId); var step2=isDecimalUnit(itq2.unidad)?0.1:1; var nq=num(itq2.qty)+step2; if(pq2 && nq*factor(itq2.unidad,pq2.unidad)>num(pq2.stock)+0.0001){ toast('Stock insuficiente: '+qty(pq2.stock)+' '+pq2.unidad); } else { itq2.qty = normQty(nq, itq2.unidad); } } render(true); return; }
     if (a === 'remove-item') { ui.cart.splice(idx, 1); render(true); return; }
     if (a === 'desc-item') {
       var it = ui.cart[idx]; if (!it) return;
       var p = buscarProducto(it.productId);
-      openDialog('Descuento de l??nea', '<div class="field"><label>Desde ' + money(itemPrecio(it, p) * num(it.qty), 'USD') + '</label>' +
+      openDialog('Descuento de línea', '<div class="field"><label>Desde ' + money(itemPrecio(it, p) * num(it.qty), 'USD') + '</label>' +
         '<input id="dlg-desc" inputmode="decimal" value="' + esc(it.descuentoUsd) + '"></div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="save-desc-item" data-idx="' + idx + '">Aplicar</button>');
       return;
@@ -1386,18 +1386,18 @@ function render(keepScroll) {
       if (!turnoAbierto()) { toast('Abre la caja antes de anular. As? el ajuste queda registrado en el arqueo.'); return; }
       if (!confirm('??Anular ' + va.factura + '? Se revertir?? stock, caja y fiado.')) return;
       (va.items || []).forEach(function(it){ var p = buscarProducto(it.productId); if (p) p.stock = r2(num(p.stock) + itemBase({qty:it.qty, unidad:it.unidad}, p)); });
-      (va.pagos || []).forEach(function(pg){ if (pg.id === 'fiado') return; movimiento('anulacion', pg.moneda, pg.monto, pg.label, 'Anulaci??n ' + va.factura); });
+      (va.pagos || []).forEach(function(pg){ if (pg.id === 'fiado') return; movimiento('anulacion', pg.moneda, pg.monto, pg.label, 'Anulación ' + va.factura); });
       if (num(va.vueltoUsd) > 0 && !va._vueltoRegistradoDoble) {
         // compat: ventas nuevas registran un solo vuelto USD; ventas viejas pueden tener doble
         movimiento('anulacion_vuelto', 'USD', num(va.cambioUsd || va.vueltoUsd || 0), 'Vuelto', 'Reversa vuelto ' + va.factura);
       }
       if (num(va.fiadoUsd) > 0 && va.clienteId) { var cli = data.clientes.filter(function(c){ return c.id===va.clienteId; })[0]; if (cli) cli.saldoUsd = r2(Math.max(0, num(cli.saldoUsd) - num(va.fiadoUsd))); }
       va.estado = 'Anulada';
-      audit('Venta anulada', va.factura + ' · ' + money(va.totalUsd,'USD'));
+      audit('Venta anulada', va.factura + ' ?? ' + money(va.totalUsd,'USD'));
       save(); closeDialog(); render(); toast('Venta anulada: ' + va.factura);
       return;
     }
-    if (a === 'print-daily-report') { printHTML(dailyReportHTML(), 'Cierre del d??a'); return; }
+    if (a === 'print-daily-report') { printHTML(dailyReportHTML(), 'Cierre del día'); return; }
     if (a === 'delete-image') {
       var im = (data.imagenes||[]).filter(function(x){return x.id===id;})[0];
       if (im && im.productoId) { var pdel = buscarProducto(im.productoId); if (pdel && pdel.imagen === im.dataUrl) pdel.imagen = ''; }
@@ -1440,7 +1440,7 @@ function render(keepScroll) {
       var monto = num((document.getElementById('salida-monto') || {}).value);
       var motivo = (document.getElementById('salida-motivo') || {}).value || 'Salida';
       if (monto <= 0) { toast('Escribe un monto'); return; }
-      movimiento('salida', moneda, monto, metodo, motivo); audit('Salida de caja', motivo + ' · ' + money(monto, moneda));
+      movimiento('salida', moneda, monto, metodo, motivo); audit('Salida de caja', motivo + ' ?? ' + money(monto, moneda));
       render(); toast('Salida registrada'); return;
     }
     if (a === 'close-shift') {
@@ -1452,10 +1452,10 @@ function render(keepScroll) {
         dec[k] = valor; diff[k] = num(exp[k]) - valor;
         if (Math.abs(diff[k]) > 0.005) hayDiff = true;
       });
-      var cuerpo = '<div class="tablewrap"><table><thead><tr><th>Moneda y m??todo</th><th class="num">Esperado</th><th class="num">Declarado</th><th class="num">Diferencia</th></tr></thead><tbody>' +
+      var cuerpo = '<div class="tablewrap"><table><thead><tr><th>Moneda y método</th><th class="num">Esperado</th><th class="num">Declarado</th><th class="num">Diferencia</th></tr></thead><tbody>' +
         Object.keys(exp).map(function (k) {
           var p = k.split('|');
-          return '<tr><td>' + esc(p[0] + ' · ' + p[1]) + '</td><td class="num">' + money(exp[k], p[0]) + '</td>' +
+          return '<tr><td>' + esc(p[0] + ' ?? ' + p[1]) + '</td><td class="num">' + money(exp[k], p[0]) + '</td>' +
             '<td class="num">' + money(dec[k], p[0]) + '</td><td class="num">' + (Math.abs(diff[k]) < 0.005 ? '0,00' : money(diff[k], p[0])) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
         '<div class="field__hint" style="margin-top:12px">' + (hayDiff ? 'Hay diferencias. Revisa vuelto y anulaciones antes de cerrar.' : 'La caja cuadra perfectamente.') + '</div>';
@@ -1486,10 +1486,10 @@ function render(keepScroll) {
     if (a === 'abono') {
       var cl = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!cl) return;
       openDialog('Registrar abono de ' + cl.nombre,
-        '<div class="field__hint">Debe actualmente ' + money(cl.saldoUsd, 'USD') + '. El abono en Bs se convierte a la tasa del d??a.</div><div style="height:12px"></div>' +
+        '<div class="field__hint">Debe actualmente ' + money(cl.saldoUsd, 'USD') + '. El abono en Bs se convierte a la tasa del día.</div><div style="height:12px"></div>' +
         '<div class="form-grid"><div class="field"><label>Monto</label><input id="ab-monto" inputmode="decimal" placeholder="0,00"></div>' +
         '<div class="field"><label>Moneda</label><select id="ab-moneda"><option>USD</option><option>Bs</option></select></div>' +
-        '<div class="field"><label>M??todo</label><select id="ab-metodo"><option>Pago M??vil</option><option>Efectivo Bs</option><option>Efectivo USD</option><option>Transferencia</option></select></div></div>',
+        '<div class="field"><label>Método</label><select id="ab-metodo"><option>Pago Móvil</option><option>Efectivo Bs</option><option>Efectivo USD</option><option>Transferencia</option></select></div></div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="do-abono" data-id="' + esc(id) + '">Guardar abono</button>');
       return;
     }
@@ -1502,14 +1502,14 @@ function render(keepScroll) {
       var usd = moneda === 'Bs' ? monto / (tasaValor() || 1) : monto;
       c2.saldoUsd = Math.max(0, num(c2.saldoUsd) - usd);
       movimiento('abono', moneda, monto, metodo, 'Abono ' + c2.nombre);
-      audit('Abono recibido', c2.nombre + ' · ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
+      audit('Abono recibido', c2.nombre + ' ?? ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
     }
     if (a === 'wa-deuda') {
       var cw = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!cw) return;
       var msg = debtMsg(cw);
       var ph = waPhone(cw.telefono);
       var url = ph ? ('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg)) : ('https://wa.me/?text=' + encodeURIComponent(msg));
-      if (!ph) toast('El cliente no tiene tel??fono; se abrir?? WhatsApp para elegir contacto.');
+      if (!ph) toast('El cliente no tiene teléfono; se abrir?? WhatsApp para elegir contacto.');
       window.open(url, '_blank');
       return;
     }
@@ -1520,7 +1520,7 @@ function render(keepScroll) {
       openDialog('Estado de cuenta ? ' + c3.nombre,
         '<div class="pill pill--warn">Saldo actual: ' + money(c3.saldoUsd, 'USD') + '</div><div style="height:12px"></div>' +
         '<div class="tablewrap"><table><thead><tr><th>Factura</th><th>Fecha</th><th class="num">Monto</th></tr></thead><tbody>' +
-        (filas || '<tr><td colspan="3"><div class="empty">Sin ventas a cr??dito</div></td></tr>') + '</tbody></table></div>');
+        (filas || '<tr><td colspan="3"><div class="empty">Sin ventas a crédito</div></td></tr>') + '</tbody></table></div>');
       return;
     }
 
@@ -1591,7 +1591,7 @@ function render(keepScroll) {
         vencimiento: (document.getElementById('en-vence') || {}).value || '',
         lote: (document.getElementById('en-lote') || {}).value || '',
         proveedor: (document.getElementById('en-prov') || {}).value || '', entrada: new Date().toISOString() });
-      audit('Entrada de mercanc??a', p4.nombre + ' · ' + qty(cant) + ' ' + p4.unidad); save(); render(); toast('Entrada registrada'); return;
+      audit('Entrada de mercancía', p4.nombre + ' ?? ' + qty(cant) + ' ' + p4.unidad); save(); render(); toast('Entrada registrada'); return;
     }
     if (a === 'add-merma') {
       var p5 = buscarProducto((document.getElementById('me-producto') || {}).value); if (!p5) return;
@@ -1599,7 +1599,7 @@ function render(keepScroll) {
       var motivo5 = (document.getElementById('me-motivo') || {}).value || 'Merma';
       if (cant5 <= 0) { toast('Escribe una cantidad'); return; }
       p5.stock = Math.max(0, num(p5.stock) - cant5);
-      audit('Merma registrada', p5.nombre + ' · ' + qty(cant5) + ' · ' + motivo5); save(); render(); toast('Merma descontada'); return;
+      audit('Merma registrada', p5.nombre + ' ?? ' + qty(cant5) + ' ?? ' + motivo5); save(); render(); toast('Merma descontada'); return;
     }
 
     if (a === 'export-csv') {
@@ -1682,7 +1682,7 @@ function render(keepScroll) {
     }
     if (a === 'clear-sales') { if(!soloAdmin('Solo el administrador puede borrar ventas.')) return;
       openDialog('Borrar solo ventas', '<div class="card__sub">Esto elimina facturas y movimientos de caja, pero conserva productos, clientes y usuarios. No se puede deshacer.</div>',
-        '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--bad" data-action="do-clear-sales">S??, borrar ventas</button>');
+        '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--bad" data-action="do-clear-sales">Sí, borrar ventas</button>');
       return;
     }
     if (a === 'do-clear-sales') {
@@ -1690,32 +1690,32 @@ function render(keepScroll) {
       audit('Ventas borradas', 'Reinicio parcial para pruebas'); save(); closeDialog(); render(); toast('Ventas borradas'); return;
     }
     if (a === 'reset-demo') { if(!soloAdmin('Solo el administrador puede reiniciar datos.')) return;
-      openDialog('Reiniciar datos de prueba', '<div class="card__sub">Se borrar??n TODOS los datos de este navegador y se cargar?? la bodega de ejemplo. Necesita dos confirmaciones.</div>',
+      openDialog('Reiniciar datos de prueba', '<div class="card__sub">Se borrarán TODOS los datos de este navegador y se cargar?? la bodega de ejemplo. Necesita dos confirmaciones.</div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--warn" data-action="reset-step1">Continuar</button>');
       return;
     }
     if (a === 'reset-step1') { if(!soloAdmin('Solo el administrador puede reiniciar datos.')) return;
-      if (!confirm('Primera confirmaci??n: ??borrar todos los datos actuales?')) return;
-      if (!confirm('Segunda confirmaci??n: esta acci??n no se puede deshacer.')) return;
+      if (!confirm('Primera confirmación: ¿borrar todos los datos actuales?')) return;
+      if (!confirm('Segunda confirmación: esta acción no se puede deshacer.')) return;
       data = seed(); data.usuarioActivo = 'u1'; ui.auth = true; ui.view = 'resumen'; resetCart();
       save(); closeDialog(); render(); actualizarTasa(true); toast('Datos de prueba restaurados'); return;
     }
 
     if (a === 'reset-empty') { if(!soloAdmin('Solo el administrador puede reiniciar el sistema.')) return;
-      openDialog('Reinicio de cero', '<div class="card__sub"><b>Esto borrar?? TODO:</b> productos, clientes, proveedores, ventas, caja, im??genes, auditor??a y usuarios extra. Solo quedar?? un usuario Administrador (PIN 1234) y la configuraci??n b??sica. Necesita dos confirmaciones.</div>',
+      openDialog('Reinicio de cero', '<div class="card__sub"><b>Esto borrar?? TODO:</b> productos, clientes, proveedores, ventas, caja, imágenes, auditoría y usuarios extra. Solo quedará un usuario Administrador (PIN 1234) y la configuración básica. Necesita dos confirmaciones.</div>',
         '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--bad" data-action="reset-empty-step1">Continuar</button>');
       return;
     }
     if (a === 'reset-empty-step1') { if(!soloAdmin('Solo el administrador puede reiniciar el sistema.')) return;
-      if (!confirm('Primera confirmaci??n: ??borrar TODO y dejar el sistema en cero?')) return;
-      if (!confirm('Segunda confirmaci??n: esta acci??n no se puede deshacer.')) return;
+      if (!confirm('Primera confirmación: ¿borrar TODO y dejar el sistema en cero?')) return;
+      if (!confirm('Segunda confirmación: esta acción no se puede deshacer.')) return;
       var keepSettings = JSON.parse(JSON.stringify(data.settings || {}));
       var now = new Date().toISOString();
       data = {
         settings: keepSettings,
         usuarios: [{ id: 'u1', nombre: 'Administrador', pin: '1234', rol: 'admin', activo: true, creado: now }],
         productos: [], lotes: [], clientes: [], proveedores: [], ventas: [], holds: [], turnos: [], imagenes: [],
-        audit: [{ id: uid('a'), fecha: now, usuarioId: 'u1', accion: 'Reinicio de cero', detalle: 'Sistema vac??o' }],
+        audit: [{ id: uid('a'), fecha: now, usuarioId: 'u1', accion: 'Reinicio de cero', detalle: 'Sistema vacío' }],
         usuarioActivo: 'u1'
       };
       data.settings.nextFactura = 1;
@@ -1731,7 +1731,7 @@ function render(keepScroll) {
         pin: ((document.getElementById('us-pin') || {}).value || '').trim(),
         rol: (document.getElementById('us-rol') || {}).value || 'cajero',
         activo: !!(document.getElementById('us-activo') || {}).checked };
-      if (!obju.nombre.trim() || obju.pin.length < 4) { toast('Nombre y PIN de 4 d??gitos son obligatorios'); return; }
+      if (!obju.nombre.trim() || obju.pin.length < 4) { toast('Nombre y PIN de 4 dígitos son obligatorios'); return; }
       if (idu) {
         var ux = data.usuarios.filter(function (x) { return x.id === idu; })[0];
         if (ux) Object.keys(obju).forEach(function (k) { ux[k] = obju[k]; });
@@ -1743,7 +1743,7 @@ function render(keepScroll) {
       ui.editUserId = null; save(); render(); toast('Usuario guardado'); return;
     }
 
-    if (a === 'save-settings') { if(!soloAdmin('Solo el administrador puede cambiar la configuraci??n.')) return;
+    if (a === 'save-settings') { if(!soloAdmin('Solo el administrador puede cambiar la configuración.')) return;
       data.settings.razonSocial = (document.getElementById('aj-razon') || {}).value || '';
       data.settings.rif = (document.getElementById('aj-rif') || {}).value || '';
       data.settings.direccion = (document.getElementById('aj-dir') || {}).value || '';
@@ -1763,7 +1763,7 @@ function render(keepScroll) {
       data.settings.tasa.manual = num((document.getElementById('aj-manual') || {}).value);
       data.settings.tasa.modo = (document.getElementById('aj-modo') || {}).value || 'oficial';
       data.settings.tasa.origen = 'manual'; data.settings.tasa.fecha = new Date().toISOString();
-      audit('Tasa actualizada', tasaLabel() + ' · ' + money(tasaValor(), 'Bs')); save(); render(); toast('Tasa guardada'); return;
+      audit('Tasa actualizada', tasaLabel() + ' ?? ' + money(tasaValor(), 'Bs')); save(); render(); toast('Tasa guardada'); return;
     }
   });
 
@@ -1777,7 +1777,7 @@ function render(keepScroll) {
       if (ui.cart[i]) {
         var itqi = ui.cart[i], pqi = buscarProducto(itqi.productId);
         var qv = normQty(t.value, itqi.unidad);
-        if (pqi) { var maxq = num(pqi.stock) / factor(itqi.unidad, pqi.unidad); if (qv > maxq) { qv = normQty(maxq, itqi.unidad); toast('Stock m??ximo: ' + qty(pqi.stock) + ' ' + pqi.unidad); } }
+        if (pqi) { var maxq = num(pqi.stock) / factor(itqi.unidad, pqi.unidad); if (qv > maxq) { qv = normQty(maxq, itqi.unidad); toast('Stock máximo: ' + qty(pqi.stock) + ' ' + pqi.unidad); } }
         itqi.qty = Math.max(isDecimalUnit(itqi.unidad)?0.001:1, qv);
         updateCartOnly();
       }
@@ -1982,7 +1982,7 @@ function render(keepScroll) {
     var inField = tag === 'input' || tag === 'textarea' || tag === 'select';
     if (e.key === 'Escape' && dlg.open) { closeDialog(); return; }
 
-    // Esc??ner global en vista de venta: si no está?s escribiendo en un campo, captura c??digo + Enter
+    // Escáner global en vista de venta: si no estás escribiendo en un campo, captura código + Enter
     if (ui.auth && ui.view === 'vender' && !dlg.open) {
       var isChar = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
       if (!inField && isChar) { scanBuf += e.key; clearTimeout(scanTimer); scanTimer = setTimeout(function(){ scanBuf=''; }, 350); }
@@ -1994,7 +1994,7 @@ function render(keepScroll) {
       if (e.key === 'Enter' || e.key === 'Tab') { /* keep buffer only on chars */ } else if (!isChar) { scanBuf=''; }
     }
 
-    // Esc??ner/c??digo de barras: Enter no debe "saltar" a otros campos ni enviar formularios.
+    // Escáner/código de barras: Enter no debe "saltar" a otros campos ni enviar formularios.
     if (e.key === 'Enter' && e.target && e.target.id === 'pr-codigo') {
       e.preventDefault(); return;
     }
@@ -2006,7 +2006,7 @@ function render(keepScroll) {
         if (exact) { addProduct(exact.id); ui.buscar = ''; render(true); setTimeout(function(){ var s=document.getElementById('buscar-producto'); if(s) s.focus(); }, 30); return; }
         var matches = data.productos.filter(function (p) { return p.activo && (p.nombre.toLowerCase().indexOf(term)>=0 || String(p.codigo||'').toLowerCase().indexOf(term)>=0); });
         if (matches.length === 1) { addProduct(matches[0].id); ui.buscar = ''; render(true); setTimeout(function(){ var s=document.getElementById('buscar-producto'); if(s) s.focus(); }, 30); return; }
-        toast('C??digo/producto no encontrado: ' + e.target.value);
+        toast('Código/producto no encontrado: ' + e.target.value);
       }
       return;
     }
@@ -2039,7 +2039,7 @@ function render(keepScroll) {
       return '<button class="product' + (low ? ' is-low' : '') + '" data-action="add-product" data-id="' + esc(p.id) + '">' +
         media +
         '<div class="product__name">' + esc(p.nombre) + '</div>' +
-        '<div class="product__meta">' + esc(p.categoria) + ' · ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
+        '<div class="product__meta">' + esc(p.categoria) + ' ?? ' + qty(p.stock) + ' ' + esc(p.unidad) + '</div>' +
         '<div class="product__price">' + (ui.monedaVenta==='Bs' ? money(num(p.precioUsd)*tasaValor(),'Bs') : money(p.precioUsd,'USD')) + '</div>' +
           '<div class="product__bs">' + (ui.monedaVenta==='Bs' ? money(p.precioUsd,'USD') : money(num(p.precioUsd)*tasaValor(),'Bs')) + '</div></button>';
     }).join('') : '<div class="empty">' + ico('search') + '<div>No hay productos con ese nombre</div></div>';
@@ -2060,13 +2060,13 @@ function render(keepScroll) {
 
   render();
   if (!ui.auth) {
-    // La tasa se actualiza al entrar; tambi??n cada 6 horas.
+    // La tasa se actualiza al entrar; también cada 6 horas.
   }
   setInterval(function () {
     if (ui.auth && Date.now() - (ui.lastRateFetch || 0) > 6 * 60 * 60 * 1000) actualizarTasa(true);
   }, 60 * 60 * 1000);
 
-  /* ------------------ Hooks p??blicos (m??dulos/nube) ------------------ */
+  /* ------------------ Hooks públicos (módulos/nube) ------------------ */
   window.ThanPos = window.ThanPos || {};
   window.ThanPos.toast = toast;
   window.ThanPos.getState = function () { return data; };
