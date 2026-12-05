@@ -388,7 +388,16 @@
 function render(keepScroll) {
     var sy = keepScroll ? window.scrollY : 0;
     activateTasa();
-    if (!ui.auth) { app.innerHTML = renderLogin(); if (keepScroll) window.scrollTo(0, sy); return; }
+    if (!ui.auth && ui.view !== 'superadmin') { app.innerHTML = renderLogin(); if (keepScroll) window.scrollTo(0, sy); return; }
+  if (!ui.auth && ui.view === 'superadmin') {
+    app.innerHTML = '<div class="login"><div class="card login__card" style="max-width:760px;width:min(760px,100%)">' +
+      '<div class="login__brand"><div class="brand">' + ico('shield') + '</div>' +
+      '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Panel Super Admin · control de negocios</p></div></div>' +
+      '<div id="sa-login-wrap">' + (extraViews['superadmin'] ? extraViews['superadmin']() : '<div class="empty">Cargando m?dulo?</div>') + '</div>' +
+      '<button class="btn btn--ghost" data-action="back-login" style="margin-top:10px">Volver al inicio de sesión</button>' +
+      '</div></div>';
+    if (keepScroll) window.scrollTo(0, sy); return;
+  }
     if (data.settings.guiaVista === false && !ui.guideOpen && !ui._guideAuto) { ui.guideOpen = true; ui.guideStep = 0; ui._guideAuto = true; }
     app.innerHTML =
       renderSidebar() +
@@ -401,9 +410,9 @@ function render(keepScroll) {
     var bajo = data.settings.rendimiento === 'bajo';
     return '<div class="login"><div class="card login__card">' +
       '<div class="login__brand"><div class="brand">' + ico('spark') + '</div>' +
-      '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Ventas claras, negocio tranquilo ? uso local y portátil</p></div></div>' +
+      '<div class="login-brand"><img src="logo-thanpos.svg" alt="ThanPos" class="login-logo"><p>Ventas claras, negocio tranquilo · uso local y portátil</p></div></div>' +
       '<div class="field"><label for="login-user">Usuario</label><select id="login-user">' +
-      users.map(function (u) { return '<option value="' + esc(u.id) + '">' + esc(u.nombre) + ' ? ' + (u.rol === 'admin' ? 'Administrador' : 'Cajero') + '</option>'; }).join('') +
+      users.map(function (u) { return '<option value="' + esc(u.id) + '">' + esc(u.nombre) + ' · ' + (u.rol === 'admin' ? 'Administrador' : 'Cajero') + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="field"><label for="login-pin">PIN de 4 dígitos</label><input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
       '<label class="perf-toggle login__perf"><input type="checkbox" id="login-perf"' + (bajo ? ' checked' : '') + ' data-change="perf-mode"> ' +
@@ -412,7 +421,8 @@ function render(keepScroll) {
       '<button class="btn btn--primary btn--block" data-action="login">' + ico('lock') + ' Entrar al sistema</button>' +
       '<div class="login__hint">Predeterminado: Administrador · PIN 1234. Cámbialo en Ajustes → Usuarios.</div>' +
       '<div class="login__hint">Tus datos quedan guardados en este navegador.</div>' +
-      '</div></div>';
+      '<button class="btn btn--ghost btn--block" data-action="go-superadmin" style="margin-top:4px">' + ico('shield') + ' Acceso Super Admin</button>' +
+    '</div></div>';
   }
   function renderSidebar() {
     var groups = [], last = '';
@@ -430,7 +440,7 @@ function render(keepScroll) {
       '<div class="row"><div class="side__me">' + esc(initials(u ? u.nombre : 'U')) + '</div><span class="side__who">' + esc(u ? u.nombre : '') + '</span></div></div></aside>';
   }
   function renderTabbar() {
-    var main = ['resumen', 'vender', 'caja', 'clientes', 'productos'];
+    var main = ['resumen', 'vender', 'caja', 'clientes', 'productos', 'superadmin'];
     return '<nav class="tabbar" aria-label="Navegación rápida">' + NAV.filter(function (n) { return main.indexOf(n.v) >= 0; })
       .map(function (n) {
         return '<button class="snav__item"' + (ui.view === n.v ? ' aria-current="page"' : '') +
@@ -1236,6 +1246,8 @@ function render(keepScroll) {
     var id = el.getAttribute('data-id');
     var idx = parseInt(el.getAttribute('data-idx'), 10);
 
+    if (a === 'go-superadmin') { ui.view = 'superadmin'; render(); return; }
+    if (a === 'back-login') { ui.view = 'resumen'; render(); return; }
     if (a === 'login') {
       var u = data.usuarios.filter(function (x) { return x.id === document.getElementById('login-user').value; })[0];
       var pin = (document.getElementById('login-pin').value || '').trim();
@@ -1955,7 +1967,7 @@ function render(keepScroll) {
     if (ui.auth && Date.now() - (ui.lastRateFetch || 0) > 6 * 60 * 60 * 1000) actualizarTasa(true);
   }, 60 * 60 * 1000);
 
-  /* ------------------ Hooks p?blicos (m?dulos/nube) ------------------ */
+  /* ------------------ Hooks públicos (módulos/nube) ------------------ */
   window.ThanPos = window.ThanPos || {};
   window.ThanPos.toast = toast;
   window.ThanPos.getState = function () { return data; };

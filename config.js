@@ -2,8 +2,8 @@
    Rellena estos valores con los de tu proyecto Supabase.
    Estaż información es pública (anon key); NUNCA pongas aquí la service_role key. */
 window.THANPOS_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://kgeunsbrzvyuulrwkpzt.supabase.co',
+  supabaseAnonKey: 'sb_publishable_ZmRFfX2NWtl38rdSlkFlZg_DA0AGGgX',
   tenantId: '00000000-0000-4000-8000-000000000001',
   superadminEmail: 'abarrios.sincronatech@gmail.com',
   deviceId: '',

@@ -7,3 +7,8 @@ node_modules/
 .impeccable/
 _zip_tmp*/
 _bodega-pos-ve*/
+
+.vercel
+
+supabase/superadmin.sql
+

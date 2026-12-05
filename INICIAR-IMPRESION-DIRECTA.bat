@@ -4,7 +4,7 @@ cd /d "%~dp0"
 set "URL=file:///%~dp0index.html"
 set "URL=%URL:\=/%"
 
-echo Abriendo Bodega POS VE en modo impresi?n directa...
+echo Abriendo Bodega POS VE en modo impresión directa...
 echo IMPORTANTE: Configura tu Xprinter 58mm como impresora PREDETERMINADA en Windows.
 echo.
 
@@ -29,5 +29,5 @@ if %errorlevel%==0 (
   goto :eof
 )
 
-echo No se encontr? Chrome o Edge. Instala uno de ellos o abre index.html normalmente.
+echo No se encontró Chrome o Edge. Instala uno de ellos o abre index.html normalmente.
 pause

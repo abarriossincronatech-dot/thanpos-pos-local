@@ -115,27 +115,27 @@ Aviso: esta herramienta es de apoyo operativo y no sustituye asesoría contable,
 
 ---
 
-## Despliegue 24/7 (Supabase + Vercel) y m?dulos avanzados
+## Despliegue 24/7 (Supabase + Vercel) y módulos avanzados
 
 ### 1. Base de datos
 1. Crea proyecto en **Supabase**.
-2. Copia el contenido de `supabase/schema.sql` en **SQL Editor** y ejec?talo.
+2. Copia el contenido de `supabase/schema.sql` en **SQL Editor** y ejecütalo.
 3. Copia `Project URL` y `anon key` en `config.js` (`supabaseUrl`, `supabaseAnonKey`). Nunca pongas la `service_role` key.
-4. Habilita Realtime (el SQL ya agrega las tablas a la publicaci?n).
+4. Habilita Realtime (el SQL ya agrega las tablas a la publicación).
 
 ### 2. Vercel + GitHub
 1. `git init && git add . && git commit -m "ThanPos initial"` (el repo ya viene preparado).
 2. Crea repo en GitHub y haz `git remote add origin <URL>` + `git push -u origin main`.
-3. En Vercel ? **Import Project** ? selecciona el repo ? Deploy. Los futuros `git push` despliegan autom?ticamente.
-4. Variables de entorno: no son necesarias en runtime porque `config.js` es est?tico; si prefieres env vars, iny?ctalas en build.
+3. En Vercel → **Import Project** → selecciona el repo → Deploy. Los futuros `git push` despliegan automáticamente.
+4. Variables de entorno: no son necesarias en runtime porque `config.js` es estático; si prefieres env vars, inyéctalas en build.
 
 ### 3. Panel Super Admin
 Accesible solo con `abarrios.sincronatech@gmail.com` y claim `app_metadata.role = 'superadmin'`.
-Muestra negocios/estado, dispositivos en tiempo real y botones Pausar/Bloquear/Reactivar. El bloqueo se refleja en el POS v?a Realtime y bloquea escrituras en Supabase por trigger.
+Muestra negocios/estado, dispositivos en tiempo real y botones Pausar/Bloquear/Reactivar. El bloqueo se refleja en el POS vía Realtime y bloquea escrituras en Supabase por trigger.
 
 ### 4. Factura y reporte contable
-- **Editor de factura**: edita raz?n social, RIF, direcci?n, pie, papel (58/80/hoja), colores y campos visibles. La factura imprime **solo en Bs** con `(G)`/`(E)`, `SUBTTL`, `EXENTO`, `BI G16,00%`, `IVA G16,00%`, `TOTAL` y `CAMBIO`.
-- **Reporte contable**: desglose de Subtotal, Exento, Base Gravada, IVA, Total, m?todos de pago y correlativos, con exportaci?n `.xlsx` (ExcelJS) y bot?n **Compartir por WhatsApp** (`navigator.share` + respaldo `wa.me`).
+- **Editor de factura**: edita razón social, RIF, dirección, pie, papel (58/80/hoja), colores y campos visibles. La factura imprime **solo en Bs** con `(G)`/`(E)`, `SUBTTL`, `EXENTO`, `BI G16,00%`, `IVA G16,00%`, `TOTAL` y `CAMBIO`.
+- **Reporte contable**: desglose de Subtotal, Exento, Base Gravada, IVA, Total, métodos de pago y correlativos, con exportación `.xlsx` (ExcelJS) y botón **Compartir por WhatsApp** (`navigator.share` + respaldo `wa.me`).
 
-### 5. Impresi?n directa
-Ejecuta `ACCESO-DIRECTO-IMPRESION.bat`, pega la URL de Vercel y se abre Chrome/Edge con `--kiosk-printing`: al imprimir no aparece la vista previa. Configura la impresora t?rmica como predeterminada. Desde el tel?fono, abre la URL y usa **Compartir** para enviar el Excel a la contable por WhatsApp.
+### 5. Impresión directa
+Ejecuta `ACCESO-DIRECTO-IMPRESION.bat`, pega la URL de Vercel y se abre Chrome/Edge con `--kiosk-printing`: al imprimir no aparece la vista previa. Configura la impresora térmica como predeterminada. Desde el teléfono, abre la URL y usa **Compartir** para enviar el Excel a la contable por WhatsApp.
