@@ -36,7 +36,7 @@
     { g: 'NEGOCIO', v: 'ajustes', i: 'settings', t: 'Ajustes' }
   ];
 
-  var ui = {
+  var ui = window.__ui = {
     auth: false, view: 'resumen', sideOpen: false, buscar: '', cat: 'Todas',
     cart: [], pagos: [], descGlobal: 0, clienteId: '', credito: false, holdId: null,
     editProductId: null, editUserId: null, reportRange: '7', monedaVenta: 'USD', showDesc: false, metodoPago: 'efectivo_bs', rateStatus: 'ok', guideStep: 0, guideOpen: false, catalogSearch: '',
@@ -465,15 +465,22 @@ function render(keepScroll) {
       '</div></header>';
   }
   var extraViews = {};
-  window.__dbg = window.__dbg || {};
-function renderView() { window.__dbg.lastView = ui.view;
-    if (extraViews[ui.view]) return extraViews[ui.view]();
-    var f = {
-      resumen: viewResumen, vender: viewVender, caja: viewCaja, clientes: viewClientes,
-      productos: viewProductos, imagenes: viewImagenes, entradas: viewEntradas, alertas: viewAlertas,
-      reportes: viewReportes, usuarios: viewUsuarios, ajustes: viewAjustes
-    }[ui.view] || viewResumen;
-    return f();
+  window.__dbg = {errors:[], lastView:null, resolved:null};
+  function renderView() {
+    window.__dbg.lastView = ui.view;
+    try {
+      if (extraViews[ui.view]) return extraViews[ui.view]();
+      var f = {
+        resumen: viewResumen, vender: viewVender, caja: viewCaja, clientes: viewClientes,
+        productos: viewProductos, imagenes: viewImagenes, entradas: viewEntradas, alertas: viewAlertas,
+        reportes: viewReportes, usuarios: viewUsuarios, ajustes: viewAjustes
+      }[ui.view] || viewResumen;
+      window.__dbg.resolved = (f && f.name) || '(anon)';
+      return f();
+    } catch(err) {
+      window.__dbg.errors.push({view:ui.view, msg:String(err.message||err), stack:String(err.stack||'').slice(0,800)});
+      return '<div class="card"><div class="card__title">Error en vista: ' + esc(ui.view) + '</div><pre style="white-space:pre-wrap;font-size:12px;color:#f66">' + esc(String(err.message||err)) + '\n\n' + esc(String(err.stack||'')) + '</pre></div>';
+    }
   }
   function head(title, sub, actions) {
     return '<div class="pagehead"><div><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p></div>' +
