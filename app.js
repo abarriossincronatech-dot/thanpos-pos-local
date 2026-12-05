@@ -1038,6 +1038,7 @@ function render(keepScroll) {
       '<button class="btn btn--warn" data-action="reset-demo">' + ico('refresh') + ' Reiniciar datos de prueba</button>' +
       '<button class="btn btn--bad" data-action="reset-empty">' + ico('trash') + ' Reinicio de cero (borrar todo)</button>' +
       '<button class="btn" data-action="guide-open">' + ico('help') + ' Ver guía de uso</button>' +
+      '<button class="btn" data-action="download-print-bat">' + ico('download') + ' Descargar acceso impresi?n directa (.bat)</button>' +
       '<button class="btn btn--bad" data-action="clear-sales">' + ico('trash') + ' Borrar solo ventas</button>' +
       '<button class="btn" data-action="backup">' + ico('download') + ' Descargar respaldo</button>' +
       '<label class="btn" for="restore-file">' + ico('upload') + ' Restaurar JSON</label>' +
@@ -1581,6 +1582,72 @@ function render(keepScroll) {
           s.igtfUsd, s.totalUsd, s.tasa, num(s.totalUsd) * num(s.tasa)].join(';'));
       });
       download('ventas-bodega-' + today() + '.csv', lineas.join('\n'), 'text/csv;charset=utf-8'); toast('CSV descargado'); return;
+    }
+    if (a === 'download-print-bat') {
+      var bat = [
+        '@echo off',
+        'setlocal EnableExtensions',
+        'chcp 65001 >nul',
+        'cd /d "%~dp0"',
+        '',
+        'set "CFG=%~dp0thanpos-url.txt"',
+        'set "STARTUP=%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"',
+        'set "STARTCMD=%STARTUP%\\ThanPos-Inicio-Automatico.cmd"',
+        '',
+        'echo ============================================================',
+        'echo  ThanPos - Impresion directa (sin ventana emergente)',
+        'echo ============================================================',
+        'echo.',
+        '',
+        'if exist "%CFG%" (',
+        '  set /p URL=<"%CFG%"',
+        ') else (',
+        '  set "URL="',
+        ')',
+        'if "%URL%"=="" (',
+        '  set "URL=https://thanpos-pos-local.vercel.app"',
+        '  >"%CFG%" echo %URL%',
+        '  echo URL configurada automaticamente: %URL%',
+        '  echo.',
+        ')',
+        '',
+        'if not exist "%STARTCMD%" (',
+        '  >"%STARTCMD%" echo @echo off',
+        '  >>"%STARTCMD%" echo start "" "%~f0" --silent',
+        '  echo Inicio automatico con Windows: INSTALADO',
+        '  echo.',
+        ')',
+        '',
+        'set "BROWSER="',
+        'if exist "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"',
+        'if "%BROWSER%"=="" if exist "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"',
+        'if "%BROWSER%"=="" if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+        'if "%BROWSER%"=="" if exist "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"',
+        'if "%BROWSER%"=="" if exist "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"',
+        'if "%BROWSER%"=="" if exist "%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe"',
+        '',
+        'if "%BROWSER%"=="" (',
+        '  echo No se encontro Chrome ni Edge. Instale Chrome o Edge.',
+        '  pause',
+        '  exit /b 1',
+        ')',
+        '',
+        'echo Navegador: %BROWSER%',
+        'echo URL: %URL%',
+        'echo IMPORTANTE: configure su impresora termica como PREDETERMINADA en Windows.',
+        'start "" "%BROWSER%" --kiosk-printing --app="%URL%"',
+        'if /I not "%~1"=="--silent" timeout /t 3 >nul',
+        'exit /b 0',
+        ''
+      ].join('\r\n');
+      var blob = new Blob([bat], {type:'application/bat'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ThanPos-Impresion-Directa.bat';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      toast('Descargado. Ejec?talo una vez para instalar inicio autom?tico.');
+      return;
     }
     if (a === 'backup') {
       download('bodega-pos-respaldo-' + today() + '.json', JSON.stringify(data, null, 2), 'application/json');
