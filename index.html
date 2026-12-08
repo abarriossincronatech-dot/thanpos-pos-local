@@ -94,9 +94,34 @@
 <script src="lib/modules.js"></script>
 <script type="module" src="lib/cloud.js"></script>
 <script>
+window.__applyAppUpdate = function () {
+  if (window.__swWaiting) { window.__swWaiting.postMessage({ type: 'SKIP_WAITING' }); setTimeout(function(){ window.location.reload(); }, 1500); return; }
+  window.location.reload();
+};
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) return;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      reg.update().catch(function(){});
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        window.__swWaiting = reg.waiting;
+        window.dispatchEvent(new Event('app-update-ready'));
+      }
+      reg.addEventListener('updatefound', function () {
+        var installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', function () {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            window.__swWaiting = reg.waiting || installing;
+            window.dispatchEvent(new Event('app-update-ready'));
+          }
+        });
+      });
+    }).catch(function () {});
   });
 }
 </script>

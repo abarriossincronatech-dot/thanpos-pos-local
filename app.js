@@ -460,7 +460,8 @@ function render(keepScroll) {
       '<div class="crumbs">ThanPos <span>?</span> <b>' + esc(title) + '</b></div><div class="spacer"></div>' +
       '<div class="rate' + (off ? ' is-off' : '') + '" aria-live="polite" title="' + esc(tasaTexto()) + '">' +
       '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexión' : esc(tasaTexto())) + '</span></div>' +
-      '<button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
+      '(window.__appUpdateReadyFlag ? '<button class="btn btn--sm btn--primary" data-action="apply-app-update" title="Hay una actualización disponible">' + ico('refresh') + ' Actualizar</button>' : '') +
+      <button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
       '<button class="iconbtn" data-action="toggle-theme" aria-label="Cambiar tema" title="Cambiar tema">' + ico(data.settings.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
       '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' · ' + esc(u ? u.nombre : '') + '</span>' +
       '<button class="btn btn--primary" data-action="nav" data-view="vender">' + ico('plus') + ' Nueva venta</button>' +
@@ -468,6 +469,7 @@ function render(keepScroll) {
   }
   var extraViews = {};
   window.__dbg = {errors:[], lastView:null, resolved:null};
+  window.addEventListener('app-update-ready', function(){ window.__appUpdateReadyFlag = true; try{ render(); }catch(_){ } });
   function renderView() {
     window.__dbg.lastView = ui.view;
     try {
@@ -1292,6 +1294,7 @@ function render(keepScroll) {
       data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark'; save(); render(); return;
     }
     if (a === 'refresh-rate') { actualizarTasa(false); return; }
+    if (a === 'apply-app-update') { if (window.__applyAppUpdate) window.__applyAppUpdate(); else window.location.reload(); return; }
     if (a === 'close-dialog') { closeDialog(); return; }
     if (a === 'guide-open') { ui.guideOpen = true; ui.guideStep = 0; render(); return; }
     if (a === 'guide-next') { ui.guideStep = Math.min(GUIDE_STEPS.length - 1, (ui.guideStep||0) + 1); render(); return; }
