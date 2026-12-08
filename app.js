@@ -1168,24 +1168,31 @@ function render(keepScroll) {
     toast('Venta guardada: ' + factura);
   }
   function receiptHTML(v) {
+    var tasa = num(v.tasa) || tasaValor() || 1;
     var filas = v.items.map(function (it) {
+      var precioBs = num(it.precioUsd) * tasa;
+      var totalBs = num(it.totalUsd) * tasa;
       return '<tr><td>' + esc(it.nombre) + '</td><td>' + qty(it.qty) + ' ' + esc(it.unidad) + '</td>' +
-        '<td>' + money(it.precioUsd, 'USD') + '</td><td>' + money(it.totalUsd, 'USD') + '</td></tr>';
+        '<td>' + money(precioBs, 'Bs') + '</td><td>' + money(totalBs, 'Bs') + '</td></tr>';
     }).join('');
     var pagos = v.pagos.map(function (p) { return '<div>' + esc(p.label) + ': ' + money(p.monto, p.moneda) + '</div>'; }).join('');
+    var subtotalBs = num(v.subtotalUsd) * tasa;
+    var ivaBs = num(v.ivaUsd) * tasa;
+    var igtfBs = num(v.igtfUsd) * tasa;
+    var totalBsVenta = num(v.totalUsd) * tasa;
+    var vueltoBs = num(v.vueltoBs) + (num(v.vueltoUsd) * tasa);
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
       '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' · ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
       '<table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>' + filas + '</tbody></table>' +
-      '<div class="receipt__tot"><div>Subtotal: ' + money(v.subtotalUsd, 'USD') + '</div>' +
-      '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(v.ivaUsd, 'USD') + '</div>' +
-      (num(v.igtfUsd) ? '<div>IGTF: ' + money(v.igtfUsd, 'USD') + '</div>' : '') +
-      '<div style="font-size:16px">TOTAL: ' + money(v.totalUsd, 'USD') + '</div>' +
-      '<div>Equivalente a ' + esc(v.tasaLabel || '') + ': ' + money(num(v.totalUsd) * num(v.tasa), 'Bs') + '</div></div>' +
+      '<div class="receipt__tot"><div>Subtotal: ' + money(subtotalBs, 'Bs') + '</div>' +
+      '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(ivaBs, 'Bs') + '</div>' +
+      (num(v.igtfUsd) ? '<div>IGTF: ' + money(igtfBs, 'Bs') + '</div>' : '') +
+      '<div style="font-size:16px">TOTAL: ' + money(totalBsVenta, 'Bs') + '</div></div>' +
       '<div style="margin-top:8px">' + pagos + '</div>' +
-      (num(v.vueltoUsd) || num(v.vueltoBs) ? '<div>Vuelto: ' + money(v.vueltoUsd, 'USD') + ' + ' + money(v.vueltoBs, 'Bs') + '</div>' : '') +
+      (vueltoBs > 0.009 ? '<div>Vuelto: ' + money(vueltoBs, 'Bs') + '</div>' : '') +
       '<div class="receipt__foot">Comprobante de venta. No sustituye factura fiscal del SENIAT.<br>' +
-      'Tasa usada en esta venta: ' + money(v.tasa, 'Bs') + ' por USD.</div></div>';
+      'Tasa usada en esta venta: ' + money(v.tasa, 'Bs') + '</div></div>';
   }
 
   function dailyReportHTML() {
