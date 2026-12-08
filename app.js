@@ -324,13 +324,16 @@
     });
     var descGlobal = Math.min(r2(num(ui.descGlobal)), Math.max(0, r2(bruto - descLineas)));
     var neto = r2(Math.max(0, bruto - descLineas - descGlobal));
-    // IVA proporcional: la base gravable puede reducirse por descuento global
-    var baseGravable = bruto > 0 ? r2(neto * (gravable / bruto)) : 0;
+    // IVA proporcional: descuento global se reparte sobre bases ya netas de descuentos por línea.
+    var totalAfterLine = r2(gravable + exento);
+    var baseGravable = totalAfterLine > 0
+      ? r2(Math.max(0, gravable - (descGlobal * (gravable / totalAfterLine))))
+      : 0;
     var baseExenta = r2(Math.max(0, neto - baseGravable));
     var iva = r2(baseGravable * (num(data.settings.iva) / 100));
 
     var tasa = tasaValor() || 1;
-    var pagosBsUsd = 0, pagosDivisaEfectivoUsd = 0, pagosUsd = 0;
+    var pagosBsUsd = 0, pagosDivisaEfectivoUsd = 0, pagosUsd = 0, pagosDigitalUsd = 0;
     ui.pagos.forEach(function (p) {
       var m = num(p.monto);
       if (p.id === 'fiado') { pagosUsd = r2(pagosUsd + m); return; } // fiado: crédito, no IGTF
@@ -340,16 +343,17 @@
         pagosUsd = r2(pagosUsd + ud);
         // IGTF en Venezuela aplica a pagos en divisas en efectivo, no a Zelle/transferencias digitales.
         if (p.id === 'efectivo_usd') pagosDivisaEfectivoUsd = r2(pagosDivisaEfectivoUsd + ud);
+        else pagosDigitalUsd = r2(pagosDigitalUsd + ud);
       }
     });
 
-    // IGTF (Venezuela): 3% solo sobre divisas EN EFECTIVO aplicadas al pago, no sobre vuelto/sobrepago ni sobre Zelle/Binance.
+    // IGTF (Venezuela): 3% solo sobre el monto en divisas EN EFECTIVO aplicado a la deuda (base sin IGTF), no sobre vuelto ni sobre Zelle/Binance.
     var baseSinIGTF = r2(neto + iva);
     var igtf = 0;
     if (data.settings.igtfActivo && pagosDivisaEfectivoUsd > 0) {
       var rateIgtf = num(data.settings.igtf) / 100;
-      var restante = Math.max(0, baseSinIGTF - pagosBsUsd - r2(pagosUsd - pagosBsUsd - pagosDivisaEfectivoUsd));
-      var sujeto = Math.min(pagosDivisaEfectivoUsd, restante / (1 - rateIgtf));
+      var restante = Math.max(0, r2(baseSinIGTF - pagosBsUsd - pagosDigitalUsd));
+      var sujeto = Math.min(pagosDivisaEfectivoUsd, restante);
       igtf = r2(Math.max(0, sujeto * rateIgtf));
     }
     var total = r2(baseSinIGTF + igtf);
@@ -460,8 +464,8 @@ function render(keepScroll) {
       '<div class="crumbs">ThanPos <span>?</span> <b>' + esc(title) + '</b></div><div class="spacer"></div>' +
       '<div class="rate' + (off ? ' is-off' : '') + '" aria-live="polite" title="' + esc(tasaTexto()) + '">' +
       '<span class="rate__dot"></span><span class="rate__text">' + (off ? 'Tasa guardada ? sin conexión' : esc(tasaTexto())) + '</span></div>' +
-      '(window.__appUpdateReadyFlag ? '<button class="btn btn--sm btn--primary" data-action="apply-app-update" title="Hay una actualización disponible">' + ico('refresh') + ' Actualizar</button>' : '') +
-      <button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
+      (window.__appUpdateReadyFlag ? '<button class="btn btn--sm btn--primary" data-action="apply-app-update" title="Hay una actualización disponible">' + ico('refresh') + ' Actualizar</button>' : '') +
+      '<button class="iconbtn" data-action="refresh-rate" aria-label="Actualizar tasa" title="Actualizar tasa">' + ico('refresh') + '</button>' +
       '<button class="iconbtn" data-action="toggle-theme" aria-label="Cambiar tema" title="Cambiar tema">' + ico(data.settings.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
       '<span class="pill pill--accent">' + esc(u ? initials(u.nombre) : 'U') + ' · ' + esc(u ? u.nombre : '') + '</span>' +
       '<button class="btn btn--primary" data-action="nav" data-view="vender">' + ico('plus') + ' Nueva venta</button>' +
