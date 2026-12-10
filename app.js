@@ -951,42 +951,110 @@ function render(keepScroll) {
 
   /* -------------------------- Reportes -------------------------- */
 
+  function tasaVenta(s) { return num(s.tasa) || tasaValor() || 1; }
+  function totalesVenta(s) {
+    var rate = tasaVenta(s);
+    var items = (s.items || []).map(function (it) {
+      var p = buscarProducto(it.productId);
+      var grava = p ? !!p.ivaAplica : (it.ivaAplica !== false);
+      return { producto: it.nombre || (p ? p.nombre : ''), qty: num(it.qty), unidad: it.unidad, totalUsd: num(it.totalUsd), grava: grava };
+    });
+    var lineSum = items.reduce(function (a, x) { return a + x.totalUsd; }, 0);
+    var netoUsd = num(s.subtotalUsd) || lineSum;
+    var scale = lineSum > 0 ? netoUsd / lineSum : 1;
+    var baseGravUsd = 0, exentoUsd = 0;
+    items.forEach(function (x) {
+      x.baseUsd = r2(x.totalUsd * scale);
+      if (x.grava) baseGravUsd = r2(baseGravUsd + x.baseUsd); else exentoUsd = r2(exentoUsd + x.baseUsd);
+    });
+    var ivaUsd = num(s.ivaUsd);
+    items.forEach(function (x) {
+      x.ivaUsd = x.grava && baseGravUsd > 0 ? r2(ivaUsd * (x.baseUsd / baseGravUsd)) : 0;
+      x.baseBs = r2(x.baseUsd * rate);
+      x.ivaBs = r2(x.ivaUsd * rate);
+      x.totalBs = r2(x.baseBs + x.ivaBs);
+    });
+    return { rate: rate, items: items, netoBs: r2(netoUsd * rate), baseGravableBs: r2(baseGravUsd * rate),
+      exentoBs: r2(exentoUsd * rate), ivaBs: r2(ivaUsd * rate), igtfBs: r2(num(s.igtfUsd) * rate),
+      totalBs: r2(num(s.totalUsd) * rate), totalUsd: num(s.totalUsd) };
+  }
+  function agregarVentas(vs) {
+    var t = { facturas: vs.length, netoBs: 0, baseGravableBs: 0, exentoBs: 0, ivaBs: 0, igtfBs: 0,
+      totalBs: 0, totalUsd: 0, fiadoBs: 0, metodos: {}, productos: {} };
+    vs.forEach(function (s) {
+      var tv = totalesVenta(s);
+      t.netoBs = r2(t.netoBs + tv.netoBs);
+      t.baseGravableBs = r2(t.baseGravableBs + tv.baseGravableBs);
+      t.exentoBs = r2(t.exentoBs + tv.exentoBs);
+      t.ivaBs = r2(t.ivaBs + tv.ivaBs);
+      t.igtfBs = r2(t.igtfBs + tv.igtfBs);
+      t.totalBs = r2(t.totalBs + tv.totalBs);
+      t.totalUsd = r2(t.totalUsd + tv.totalUsd);
+      t.fiadoBs = r2(t.fiadoBs + num(s.fiadoUsd) * tv.rate);
+      (s.pagos || []).forEach(function (p) {
+        var b = p.moneda === 'Bs' ? num(p.monto) : r2(num(p.monto) * tv.rate);
+        t.metodos[p.label] = r2((t.metodos[p.label] || 0) + b);
+      });
+      tv.items.forEach(function (x) {
+        if (!t.productos[x.producto]) t.productos[x.producto] = { qty: 0, baseBs: 0, ivaBs: 0, totalBs: 0, grava: x.grava };
+        var a = t.productos[x.producto];
+        a.qty = r3(a.qty + x.qty); a.baseBs = r2(a.baseBs + x.baseBs); a.ivaBs = r2(a.ivaBs + x.ivaBs); a.totalBs = r2(a.totalBs + x.totalBs);
+      });
+    });
+    return t;
+  }
+  function productosOrdenados(t) {
+    return Object.keys(t.productos).map(function (k) {
+      var x = t.productos[k];
+      return { producto: k, qty: x.qty, baseBs: x.baseBs, ivaBs: x.ivaBs, totalBs: x.totalBs };
+    }).sort(function (a, b) { return b.totalBs - a.totalBs; });
+  }
+
   function viewReportes() {
     var dias = ui.reportRange === 'todos' ? 99999 : num(ui.reportRange);
     var corte = new Date(); corte.setDate(corte.getDate() - dias);
     var vs = data.ventas.filter(function (s) { return new Date(s.fecha) >= corte && s.estado !== 'Anulada'; });
-    var total = vs.reduce(function (s, x) { return s + num(x.totalUsd); }, 0);
-    var iva = vs.reduce(function (s, x) { return s + num(x.ivaUsd); }, 0);
-    var top = {};
-    vs.forEach(function (s) { s.items.forEach(function (it) { top[it.nombre] = (top[it.nombre] || 0) + num(it.qty); }); });
-    var topRows = Object.keys(top).sort(function (a, b) { return top[b] - top[a]; }).slice(0, 8).map(function (k) {
-      return '<tr><td>' + esc(k) + '</td><td class="num">' + qty(top[k]) + '</td></tr>';
+    var t = agregarVentas(vs);
+    var prods = productosOrdenados(t);
+    var topRows = prods.slice(0, 8).map(function (x) {
+      return '<tr><td>' + esc(x.producto) + '</td><td class="num">' + qty(x.qty) + '</td>' +
+        '<td class="num">' + money(x.baseBs, 'Bs') + '</td><td class="num">' + money(x.ivaBs, 'Bs') + '</td>' +
+        '<td class="num"><b>' + money(x.totalBs, 'Bs') + '</b></td></tr>';
+    }).join('');
+    var filasMet = Object.keys(t.metodos).sort().map(function (k) {
+      return '<tr><td>' + esc(k) + '</td><td class="num"><b>' + money(t.metodos[k], 'Bs') + '</b></td></tr>';
     }).join('');
     var rows = vs.slice(-40).reverse().map(function (s) {
+      var tv = totalesVenta(s);
       return '<tr><td>' + esc(s.factura) + '</td><td>' + fechaHora(s.fecha) + '</td><td>' + esc(s.clienteNombre || 'Contado') + '</td>' +
-        '<td class="num">' + money(s.totalUsd, 'USD') + '</td><td class="num">' + money(num(s.totalUsd) * num(s.tasa), 'Bs') + '</td>' +
+        '<td class="num">' + money(tv.baseGravableBs, 'Bs') + '</td>' +
+        '<td class="num">' + money(tv.exentoBs, 'Bs') + '</td>' +
+        '<td class="num">' + money(tv.ivaBs, 'Bs') + '</td>' +
+        '<td class="num"><b>' + money(tv.totalBs, 'Bs') + '</b></td>' +
         '<td>' + esc(s.usuarioNombre || '') + '</td><td>' + (s.estado==='Anulada'?'<span class="pill pill--bad">Anulada</span>':'<span class="pill pill--ok">Cobrada</span>') + '</td>' +
         '<td>' + (s.estado!=='Anulada' && esAdmin() ? '<button class="btn btn--sm btn--bad" data-action="anular-venta" data-id="' + esc(s.id) + '">Anular</button>' : '') + '</td></tr>';
     }).join('');
-    return head('Reportes', 'Ventas, IVA, productos más vendidos y respaldo de tus datos.',
+    return head('Reportes', 'Todo en bolívares: ventas, base gravable, exento, IVA y productos. Para contabilidad.',
       '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del día</button>' +
-      '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV</button>' +
+      '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV (Bs)</button>' +
       '<button class="btn" data-action="backup">' + ico('save') + ' Respaldo JSON</button>') +
       '<div class="grid grid--kpi">' +
-      kpi('Ventas del periodo', money(total, 'USD'), vs.length + ' facturas', '#4d7cff14') +
-      kpi('IVA recaudado', money(iva, 'USD'), 'Tasa ' + data.settings.iva + '%', '#5ce6ad14') +
-      kpi('Equivalente Bs', money(total * tasaValor(), 'Bs'), 'A tasa actual', '#78d2ff12') +
-      kpi('Clientes con fiado', String(data.clientes.filter(function (c) { return num(c.saldoUsd) > 0; }).length), 'Saldo pendiente', '#ffd06b14') +
+      kpi('Ventas del periodo', money(t.totalBs, 'Bs'), t.facturas + ' facturas · equivale a $' + num(t.totalUsd).toFixed(2), '#4d7cff14') +
+      kpi('Base gravable', money(t.baseGravableBs, 'Bs'), 'Sujeta a IVA ' + data.settings.iva + '%', '#5ce6ad14') +
+      kpi('IVA recaudado', money(t.ivaBs, 'Bs'), 'Exento: ' + money(t.exentoBs, 'Bs'), '#78d2ff12') +
+      kpi('Fiado del periodo', money(t.fiadoBs, 'Bs'), 'Por cobrar', '#ffd06b14') +
       '</div>' +
-      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Facturas</div>' +
+      '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Facturas (en Bs)</div>' +
       '<select id="report-range" data-change="report-range" style="width:auto;height:42px">' +
       [['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['todos', 'Todo']].map(function (o) {
         return '<option value="' + o[0] + '"' + (ui.reportRange === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
-      '<div class="tablewrap"><table><thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th class="num">USD</th><th class="num">Bs</th><th>Cajero</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="6"><div class="empty">No hay ventas en este periodo</div></td></tr>') + '</tbody></table></div></section>' +
-      '<section class="card"><div class="card__head"><div class="card__title">Productos más vendidos</div></div>' +
-      (topRows ? '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th></tr></thead><tbody>' + topRows + '</tbody></table></div>' : '<div class="empty">Sin datos</div>') +
+      '<div class="tablewrap"><table><thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th class="num">Base</th><th class="num">Exento</th><th class="num">IVA</th><th class="num">Total Bs</th><th>Cajero</th><th>Estado</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="10"><div class="empty">No hay ventas en este periodo</div></td></tr>') + '</tbody></table></div></section>' +
+      '<section class="card"><div class="card__head"><div class="card__title">Productos vendidos (Bs)</div></div>' +
+      (topRows ? '<div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Base</th><th class="num">IVA</th><th class="num">Total Bs</th></tr></thead><tbody>' + topRows + '</tbody></table></div>' : '<div class="empty">Sin datos</div>') +
+      '<div style="height:14px"></div><div class="card__title" style="font-size:var(--fs-sm)">Pagos por método (Bs)</div>' +
+      (filasMet ? '<div class="tablewrap"><table><thead><tr><th>Método</th><th class="num">Total Bs</th></tr></thead><tbody>' + filasMet + '</tbody></table></div>' : '<div class="empty">Sin pagos</div>') +
       '<div style="height:18px"></div><div class="card__title" style="font-size:var(--fs-sm)">Respaldo y restauración</div>' +
       '<div class="field__hint" style="margin:6px 0 12px">Guarda una copia completa en otro disco. Restaurar reemplaza todos los datos.</div>' +
       '<div class="row"><button class="btn btn--sm" data-action="backup">' + ico('download') + ' Descargar copia</button>' +
@@ -1176,9 +1244,11 @@ function render(keepScroll) {
   function receiptHTML(v) {
     var tasa = num(v.tasa) || tasaValor() || 1;
     var filas = v.items.map(function (it) {
+      var p = buscarProducto(it.productId);
+      var grava = p ? !!p.ivaAplica : (it.ivaAplica !== false);
       var precioBs = num(it.precioUsd) * tasa;
       var totalBs = num(it.totalUsd) * tasa;
-      return '<tr><td>' + esc(it.nombre) + '</td><td>' + qty(it.qty) + ' ' + esc(it.unidad) + '</td>' +
+      return '<tr><td>' + esc(it.nombre) + ' <b>' + (grava ? '(G)' : '(E)') + '</b></td><td>' + qty(it.qty) + ' ' + esc(it.unidad) + '</td>' +
         '<td>' + money(precioBs, 'Bs') + '</td><td>' + money(totalBs, 'Bs') + '</td></tr>';
     }).join('');
     var pagos = v.pagos.map(function (p) { return '<div>' + esc(p.label) + ': ' + money(p.monto, p.moneda) + '</div>'; }).join('');
@@ -1186,12 +1256,15 @@ function render(keepScroll) {
     var ivaBs = num(v.ivaUsd) * tasa;
     var igtfBs = num(v.igtfUsd) * tasa;
     var totalBsVenta = num(v.totalUsd) * tasa;
-    var vueltoBs = num(v.vueltoBs) + (num(v.vueltoUsd) * tasa);
+    var vueltoBs = num(v.vueltoBs) || r2(num(v.vueltoUsd) * tasa);
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
       '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' · ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
       '<table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>' + filas + '</tbody></table>' +
       '<div class="receipt__tot"><div>Subtotal: ' + money(subtotalBs, 'Bs') + '</div>' +
+      (num(v.baseUsd) > 0 && Math.max(0, subtotalBs - num(v.baseUsd) * tasa) > 0.009
+        ? '<div>Base gravable: ' + money(num(v.baseUsd) * tasa, 'Bs') + '</div><div>Exento: ' + money(Math.max(0, subtotalBs - num(v.baseUsd) * tasa), 'Bs') + '</div>'
+        : '') +
       '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(ivaBs, 'Bs') + '</div>' +
       (num(v.igtfUsd) ? '<div>IGTF: ' + money(igtfBs, 'Bs') + '</div>' : '') +
       '<div style="font-size:16px">TOTAL: ' + money(totalBsVenta, 'Bs') + '</div></div>' +
@@ -1204,38 +1277,45 @@ function render(keepScroll) {
   function dailyReportHTML() {
     var hoy = today();
     var vs = data.ventas.filter(function (s) { return s.fecha.slice(0,10) === hoy && s.estado !== 'Anulada'; });
-    var total = vs.reduce(function (s,x){ return s + num(x.totalUsd); }, 0);
-    var iva = vs.reduce(function (s,x){ return s + num(x.ivaUsd); }, 0);
-    var igtf = vs.reduce(function (s,x){ return s + num(x.igtfUsd); }, 0);
-    var fiado = vs.reduce(function (s,x){ return s + num(x.fiadoUsd); }, 0);
-    var porMetodo = {};
-    vs.forEach(function (s) {
-      (s.pagos || []).forEach(function (p) {
-        var k = p.label + ' (' + p.moneda + ')';
-        porMetodo[k] = (porMetodo[k] || 0) + num(p.monto);
-      });
-    });
-    var filasMet = Object.keys(porMetodo).map(function (k) {
-      var moneda = k.indexOf('(Bs)') >= 0 ? 'Bs' : 'USD';
-      return '<tr><td>' + esc(k) + '</td><td style="text-align:right">' + money(porMetodo[k], moneda) + '</td></tr>';
-    }).join('');
+    var t = agregarVentas(vs);
+    var prods = productosOrdenados(t);
     var filas = vs.map(function (s) {
-      return '<tr><td>' + esc(s.factura) + '</td><td style="text-align:right">' + money(s.totalUsd, 'USD') + '</td></tr>';
+      var tv = totalesVenta(s);
+      var h = new Date(s.fecha).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+      return '<tr><td>' + esc(s.factura) + '</td><td>' + h + '</td><td>' + esc(s.clienteNombre || 'Contado') + '</td>' +
+        '<td style="text-align:right">' + money(tv.baseGravableBs, 'Bs') + '</td>' +
+        '<td style="text-align:right">' + money(tv.ivaBs, 'Bs') + '</td>' +
+        '<td style="text-align:right"><b>' + money(tv.totalBs, 'Bs') + '</b></td></tr>';
+    }).join('');
+    var filasProd = prods.map(function (x) {
+      return '<tr><td>' + esc(x.producto) + '</td><td style="text-align:right">' + qty(x.qty) + '</td>' +
+        '<td style="text-align:right">' + money(x.baseBs, 'Bs') + '</td>' +
+        '<td style="text-align:right">' + money(x.ivaBs, 'Bs') + '</td>' +
+        '<td style="text-align:right"><b>' + money(x.totalBs, 'Bs') + '</b></td></tr>';
+    }).join('');
+    var filasMet = Object.keys(t.metodos).sort().map(function (k) {
+      return '<tr><td>' + esc(k) + '</td><td style="text-align:right">' + money(t.metodos[k], 'Bs') + '</td></tr>';
     }).join('');
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b>' +
       '<div>CIERRE DE VENTAS DEL DÍA</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
-      '<table><thead><tr><th>Factura</th><th style="text-align:right">Total</th></tr></thead><tbody>' + (filas || '<tr><td colspan="2">Sin ventas</td></tr>') + '</tbody></table>' +
+      '<div style="margin:6px 0"><b>Facturas</b></div>' +
+      '<table><thead><tr><th>Factura</th><th>Hora</th><th>Cliente</th><th style="text-align:right">Base</th><th style="text-align:right">IVA</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
+      (filas || '<tr><td colspan="6">Sin ventas</td></tr>') + '</tbody></table>' +
+      '<div style="margin-top:8px"><b>Productos vendidos</b></div>' +
+      '<table><thead><tr><th>Producto</th><th style="text-align:right">Cant.</th><th style="text-align:right">Base</th><th style="text-align:right">IVA</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
+      (filasProd || '<tr><td colspan="5">Sin productos</td></tr>') + '</tbody></table>' +
       '<div class="receipt__tot">' +
-      '<div>Ventas: ' + vs.length + '</div>' +
-      '<div>Subtotal+IVA: ' + money(total, 'USD') + '</div>' +
-      '<div>IVA: ' + money(iva, 'USD') + '</div>' +
-      (igtf ? '<div>IGTF: ' + money(igtf, 'USD') + '</div>' : '') +
-      (fiado ? '<div>Fiado: ' + money(fiado, 'USD') + '</div>' : '') +
-      '<div style="font-size:14px">TOTAL DEL DÍA: ' + money(total, 'USD') + '</div>' +
-      '<div>Equiv. Bs: ' + money(total * tasaValor(), 'Bs') + '</div></div>' +
-      '<div style="margin-top:8px"><b>Por método</b></div>' +
-      '<table><tbody>' + (filasMet || '<tr><td colspan="2">Sin pagos</td></tr>') + '</tbody></table>' +
-      '<div class="receipt__foot">Reporte interno. No es documento fiscal.</div></div>';
+      '<div>Ventas: ' + vs.length + ' facturas</div>' +
+      '<div>Subtotal: ' + money(t.netoBs, 'Bs') + '</div>' +
+      '<div>Base gravable: ' + money(t.baseGravableBs, 'Bs') + '</div>' +
+      '<div>Exento: ' + money(t.exentoBs, 'Bs') + '</div>' +
+      '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(t.ivaBs, 'Bs') + '</div>' +
+      (t.igtfBs ? '<div>IGTF: ' + money(t.igtfBs, 'Bs') + '</div>' : '') +
+      (t.fiadoBs ? '<div>Fiado: ' + money(t.fiadoBs, 'Bs') + '</div>' : '') +
+      '<div style="font-size:14px">TOTAL DEL DÍA: ' + money(t.totalBs, 'Bs') + '</div></div>' +
+      '<div style="margin-top:8px"><b>Pagos por método</b></div>' +
+      '<table><tbody>' + (filasMet || '<tr><td>Sin pagos</td></tr>') + '</tbody></table>' +
+      '<div class="receipt__foot">Reporte interno en Bs. No es documento fiscal.</div></div>';
   }
 
   function printHTML(html, title) {
@@ -1618,12 +1698,21 @@ function render(keepScroll) {
     }
 
     if (a === 'export-csv') {
-      var lineas = ['Factura;Fecha;Cliente;Cajero;Subtotal USD;IVA USD;IGTF USD;Total USD;Tasa;Total Bs'];
+      var lineas = ['Factura;Fecha;Cliente;Cajero;Base gravable Bs;Exento Bs;IVA Bs;IGTF Bs;Total Bs;Total USD;Tasa'];
+      var detalle = ['Factura;Fecha;Producto;Cantidad;Unidad;Base Bs;IVA Bs;Total Bs'];
       data.ventas.forEach(function (s) {
-        lineas.push([s.factura, s.fecha, s.clienteNombre, s.usuarioNombre, s.subtotalUsd, s.ivaUsd,
-          s.igtfUsd, s.totalUsd, s.tasa, num(s.totalUsd) * num(s.tasa)].join(';'));
+        var tv = totalesVenta(s);
+        lineas.push([s.factura, s.fecha, s.clienteNombre || 'Contado', s.usuarioNombre,
+          tv.baseGravableBs.toFixed(2), tv.exentoBs.toFixed(2), tv.ivaBs.toFixed(2), tv.igtfBs.toFixed(2),
+          tv.totalBs.toFixed(2), tv.totalUsd.toFixed(2), tv.rate].join(';'));
+        tv.items.forEach(function (it) {
+          detalle.push([s.factura, s.fecha, it.producto, it.qty, it.unidad || 'un',
+            it.baseBs.toFixed(2), it.ivaBs.toFixed(2), it.totalBs.toFixed(2)].join(';'));
+        });
       });
-      download('ventas-bodega-' + today() + '.csv', lineas.join('\n'), 'text/csv;charset=utf-8'); toast('CSV descargado'); return;
+      download('ventas-' + today() + '-bs.csv', lineas.join('\n'), 'text/csv;charset=utf-8');
+      setTimeout(function () { download('detalle-productos-' + today() + '-bs.csv', detalle.join('\n'), 'text/csv;charset=utf-8'); }, 400);
+      toast('CSV en Bs descargado (ventas + detalle)'); return;
     }
     if (a === 'download-print-bat') {
       var bat = [
