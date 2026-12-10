@@ -1039,7 +1039,7 @@ function render(keepScroll) {
       '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV (Bs)</button>' +
       '<button class="btn" data-action="backup">' + ico('save') + ' Respaldo JSON</button>') +
       '<div class="grid grid--kpi">' +
-      kpi('Ventas del periodo', money(t.totalBs, 'Bs'), t.facturas + ' facturas · equivale a $' + num(t.totalUsd).toFixed(2), '#4d7cff14') +
+      kpi('Ventas del periodo', money(t.totalBs, 'Bs'), t.facturas + ' facturas', '#4d7cff14') +
       kpi('Base gravable', money(t.baseGravableBs, 'Bs'), 'Sujeta a IVA ' + data.settings.iva + '%', '#5ce6ad14') +
       kpi('IVA recaudado', money(t.ivaBs, 'Bs'), 'Exento: ' + money(t.exentoBs, 'Bs'), '#78d2ff12') +
       kpi('Fiado del periodo', money(t.fiadoBs, 'Bs'), 'Por cobrar', '#ffd06b14') +
