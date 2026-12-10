@@ -354,6 +354,10 @@ tbody tr:hover{background:var(--card-2)}
 .receipt__pays{margin-top:8px;border-top:1px dashed #000;padding-top:6px}
 .receipt__pays>div{display:flex;justify-content:space-between;gap:8px}
 .receipt__pays>div>span:last-child{font-weight:900;white-space:nowrap}
+.rc-sub{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:3px;font-size:12px;line-height:1.35}
+.rc-sub>span{white-space:nowrap}
+.rc-sub>span:first-child{white-space:normal;overflow-wrap:anywhere;flex:0 1 auto;color:#333}
+.rc-sub>span:last-child{margin-left:auto;text-align:right}
 .rc-title{font-weight:900;text-transform:uppercase;border-bottom:1px solid #000;margin-top:10px;padding-bottom:2px;font-size:12px}
 .rc-total{font-size:16px;font-weight:900;border-top:1px solid #000;margin-top:4px;padding-top:2px}
 .receipt__tot>div>span:last-child{text-align:right;white-space:nowrap}

@@ -996,7 +996,7 @@ function render(keepScroll) {
         t.metodos[p.label] = r2((t.metodos[p.label] || 0) + b);
       });
       tv.items.forEach(function (x) {
-        if (!t.productos[x.producto]) t.productos[x.producto] = { qty: 0, baseBs: 0, ivaBs: 0, totalBs: 0, grava: x.grava };
+        if (!t.productos[x.producto]) t.productos[x.producto] = { qty: 0, baseBs: 0, ivaBs: 0, totalBs: 0, grava: x.grava, unidad: x.unidad || 'un' };
         var a = t.productos[x.producto];
         a.qty = r3(a.qty + x.qty); a.baseBs = r2(a.baseBs + x.baseBs); a.ivaBs = r2(a.ivaBs + x.ivaBs); a.totalBs = r2(a.totalBs + x.totalBs);
       });
@@ -1006,7 +1006,7 @@ function render(keepScroll) {
   function productosOrdenados(t) {
     return Object.keys(t.productos).map(function (k) {
       var x = t.productos[k];
-      return { producto: k, qty: x.qty, baseBs: x.baseBs, ivaBs: x.ivaBs, totalBs: x.totalBs };
+      return { producto: k, qty: x.qty, unidad: x.unidad || 'un', baseBs: x.baseBs, ivaBs: x.ivaBs, totalBs: x.totalBs };
     }).sort(function (a, b) { return b.totalBs - a.totalBs; });
   }
 
@@ -1267,7 +1267,7 @@ function render(keepScroll) {
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
       '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' - ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
-      '<div class="rc-head"><span>Producto</span><span>Total</span></div><div class="rc-items">' + filas + '</div>' +
+      '<div class="rc-head"><span>Producto</span><span>Monto</span></div><div class="rc-items">' + filas + '</div>' +
       '<div class="receipt__tot">' +
       '<div><span>Subtotal</span><span>' + money(subtotalBs, 'Bs') + '</span></div>' +
       (exentoBs > 0.009
@@ -1292,14 +1292,14 @@ function render(keepScroll) {
       var h = new Date(s.fecha).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: false });
       return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(s.factura) + ' ' + h + '</span>' +
         '<span class="rc-item__total">' + money(tv.totalBs, 'Bs') + '</span></div>' +
-        '<div class="rc-item__row"><span class="rc-item__meta">' + esc(s.clienteNombre || 'Contado') +
-        ' - Base ' + money(tv.baseGravableBs, 'Bs') + '</span><span class="rc-item__meta">IVA ' + money(tv.ivaBs, 'Bs') + '</span></div></div>';
+        '<div class="rc-sub"><span>' + esc(s.clienteNombre || 'Contado') + '</span>' +
+        '<span>Base ' + money(tv.baseGravableBs, 'Bs') + '</span><span>IVA ' + money(tv.ivaBs, 'Bs') + '</span></div></div>';
     }).join('');
     var filasProd = prods.map(function (x) {
       return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(x.producto) + '</span>' +
         '<span class="rc-item__total">' + money(x.totalBs, 'Bs') + '</span></div>' +
-        '<div class="rc-item__row"><span class="rc-item__meta">' + qty(x.qty) + ' - Base ' + money(x.baseBs, 'Bs') + '</span>' +
-        '<span class="rc-item__meta">IVA ' + money(x.ivaBs, 'Bs') + '</span></div></div>';
+        '<div class="rc-sub"><span>' + qty(x.qty) + ' ' + esc(x.unidad || 'un') + '</span>' +
+        '<span>Base ' + money(x.baseBs, 'Bs') + '</span><span>IVA ' + money(x.ivaBs, 'Bs') + '</span></div></div>';
     }).join('');
     var filasMet = Object.keys(t.metodos).sort().map(function (k) {
       return '<div><span>' + esc(k) + '</span><span>' + money(t.metodos[k], 'Bs') + '</span></div>';
@@ -1329,7 +1329,7 @@ function render(keepScroll) {
     var css = '' +
       '@page{margin:0;size:auto;}' +
       'html,body{margin:0;padding:0;background:#fff;color:#000;}' +
-      'body{font-family:"Courier New",Courier,monospace;font-size:' + fs + ';line-height:1.28;width:' + w + ';padding:1mm 1.5mm;font-weight:700;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+      'body{font-family:"Courier New",Courier,monospace;font-size:' + fs + ';line-height:1.4;width:' + w + ';padding:1mm 1.5mm;font-weight:700;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
       '*{color:#000!important;background:transparent!important;text-shadow:none!important;box-shadow:none!important;opacity:1!important;}' +
       '.receipt{width:100%;color:#000!important;}' +
       '.receipt__head{text-align:center;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:4px;font-weight:700;}' +
@@ -1338,20 +1338,25 @@ function render(keepScroll) {
       'th,td{padding:1px 0;text-align:left;vertical-align:top;word-break:break-word;color:#000!important;font-weight:700;}' +
       'th:last-child,td:last-child{text-align:right;}' +
       '.receipt__tot{border-top:2px solid #000;padding-top:4px;font-weight:900;}' +
-      '.receipt__tot>div{display:flex;justify-content:space-between;gap:4px;margin:1px 0;align-items:baseline;}' +
-      '.receipt__tot>div>span:first-child{flex:0 0 auto;}' +
-      '.receipt__tot>div>span:last-child{text-align:right;white-space:nowrap;}' +
-      '.receipt__pays{margin-top:4px;border-top:1px dashed #000;padding-top:3px;}' +
-      '.receipt__pays>div{display:flex;justify-content:space-between;gap:4px;align-items:baseline;}' +
-      '.receipt__pays>div>span:last-child{white-space:nowrap;text-align:right;}' +
+      '.receipt__tot>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:3px 0;}' +
+      '.receipt__tot>div>span:first-child{flex:1 1 auto;min-width:0;}' +
+      '.receipt__tot>div>span:last-child{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;}' +
+      '.receipt__pays{margin-top:6px;border-top:1px dashed #000;padding-top:4px;}' +
+      '.receipt__pays>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:2px 0;}' +
+      '.receipt__pays>div>span:last-child{flex:0 0 auto;margin-left:auto;white-space:nowrap;text-align:right;}' +
       '.rc-title{font-weight:900;text-transform:uppercase;margin-top:5px;padding-bottom:1px;border-bottom:1px solid #000;font-size:' + (papel==='80mm'?'10px':'9px') + ';}' +
-      '.rc-total{font-size:' + (papel==='80mm'?'15px':'12px') + ';font-weight:900;border-top:1px solid #000;margin-top:2px;padding-top:1px;}' +
-      '.rc-head{display:flex;justify-content:space-between;border-bottom:1px solid #000;font-size:' + (papel==='80mm'?'10px':'9px') + ';padding-bottom:1px;margin-top:4px;}' +
-      '.rc-item{padding:2px 0;border-bottom:1px dotted #000;}' +
-      '.rc-item__name{font-weight:900;word-break:break-word;}' +
-      '.rc-item__row{display:flex;justify-content:space-between;gap:6px;align-items:baseline;}' +
-      '.rc-item__meta{font-size:' + (papel==='80mm'?'10px':'9px') + ';}' +
-      '.rc-item__total{font-weight:900;white-space:nowrap;}' +
+      '.rc-total{font-size:' + (papel==='80mm'?'15px':'13px') + ';font-weight:900;border-top:1px solid #000;margin-top:5px;padding-top:3px;}' +
+      '.rc-head{display:flex;justify-content:space-between;border-bottom:1px solid #000;font-size:' + (papel==='80mm'?'10px':'9px') + ';padding-bottom:2px;margin-top:5px;text-transform:uppercase;gap:12px;}' +
+      '.rc-head>span:last-child{text-align:right;}' +
+      '.rc-item{padding:5px 0;border-bottom:1px dotted #000;}' +
+      '.rc-item__name{font-weight:900;word-break:break-word;margin-bottom:1px;}' +
+      '.rc-item__row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;}' +
+      '.rc-item__meta{flex:1 1 auto;min-width:0;font-size:' + (papel==='80mm'?'10px':'9px') + ';overflow-wrap:anywhere;}' +
+      '.rc-item__total{flex:0 0 auto;margin-left:auto;font-weight:900;white-space:nowrap;}' +
+      '.rc-sub{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:2px;font-size:' + (papel==='80mm'?'10px':'9px') + ';line-height:1.3;}' +
+      '.rc-sub>span{white-space:nowrap;}' +
+      '.rc-sub>span:first-child{white-space:normal;overflow-wrap:anywhere;flex:0 1 auto;}' +
+      '.rc-sub>span:last-child{margin-left:auto;text-align:right;}' +
       '.receipt__foot{font-size:' + (papel==='80mm'?'10px':'9px') + ';margin-top:6px;text-align:center;line-height:1.3;font-weight:700;color:#000!important;}';
     var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + esc(title || 'Recibo') + '</title><style>' + css + '</style></head><body>' + html +
