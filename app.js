@@ -1248,84 +1248,88 @@ function render(keepScroll) {
       var grava = p ? !!p.ivaAplica : (it.ivaAplica !== false);
       var precioBs = num(it.precioUsd) * tasa;
       var totalBs = num(it.totalUsd) * tasa;
-      return '<tr><td>' + esc(it.nombre) + ' <b>' + (grava ? '(G)' : '(E)') + '</b></td><td>' + qty(it.qty) + ' ' + esc(it.unidad) + '</td>' +
-        '<td>' + money(precioBs, 'Bs') + '</td><td>' + money(totalBs, 'Bs') + '</td></tr>';
+      var cant = qty(it.qty) + ' ' + esc(it.unidad || 'un');
+      var meta = num(it.qty) !== 1 ? cant + ' x ' + money(precioBs, 'Bs') : cant;
+      return '<div class="rc-item"><div class="rc-item__name">' + esc(it.nombre) + ' (' + (grava ? 'G' : 'E') + ')</div>' +
+        '<div class="rc-item__row"><span class="rc-item__meta">' + meta + '</span>' +
+        '<span class="rc-item__total">' + money(totalBs, 'Bs') + '</span></div></div>';
     }).join('');
-    var pagos = v.pagos.map(function (p) { return '<div>' + esc(p.label) + ': ' + money(p.monto, p.moneda) + '</div>'; }).join('');
+    var pagos = v.pagos.map(function (p) {
+      return '<div><span>' + esc(p.label) + '</span><span>' + money(p.monto, p.moneda) + '</span></div>';
+    }).join('');
     var subtotalBs = num(v.subtotalUsd) * tasa;
     var ivaBs = num(v.ivaUsd) * tasa;
     var igtfBs = num(v.igtfUsd) * tasa;
     var totalBsVenta = num(v.totalUsd) * tasa;
     var vueltoBs = num(v.vueltoBs) || r2(num(v.vueltoUsd) * tasa);
+    var baseBs = num(v.baseUsd) * tasa;
+    var exentoBs = Math.max(0, subtotalBs - baseBs);
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
-      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' · ' + fechaHora(v.fecha) + '</div>' +
+      '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' - ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
-      '<table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>' + filas + '</tbody></table>' +
-      '<div class="receipt__tot"><div>Subtotal: ' + money(subtotalBs, 'Bs') + '</div>' +
-      (num(v.baseUsd) > 0 && Math.max(0, subtotalBs - num(v.baseUsd) * tasa) > 0.009
-        ? '<div>Base gravable: ' + money(num(v.baseUsd) * tasa, 'Bs') + '</div><div>Exento: ' + money(Math.max(0, subtotalBs - num(v.baseUsd) * tasa), 'Bs') + '</div>'
+      '<div class="rc-head"><span>Producto</span><span>Total</span></div><div class="rc-items">' + filas + '</div>' +
+      '<div class="receipt__tot">' +
+      '<div><span>Subtotal</span><span>' + money(subtotalBs, 'Bs') + '</span></div>' +
+      (exentoBs > 0.009
+        ? '<div><span>Base gravable</span><span>' + money(baseBs, 'Bs') + '</span></div><div><span>Exento</span><span>' + money(exentoBs, 'Bs') + '</span></div>'
         : '') +
-      '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(ivaBs, 'Bs') + '</div>' +
-      (num(v.igtfUsd) ? '<div>IGTF: ' + money(igtfBs, 'Bs') + '</div>' : '') +
-      '<div style="font-size:16px">TOTAL: ' + money(totalBsVenta, 'Bs') + '</div></div>' +
-      '<div style="margin-top:8px">' + pagos + '</div>' +
-      (vueltoBs > 0.009 ? '<div>Vuelto: ' + money(vueltoBs, 'Bs') + '</div>' : '') +
+      '<div><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + money(ivaBs, 'Bs') + '</span></div>' +
+      (num(v.igtfUsd) > 0 ? '<div><span>IGTF 3%</span><span>' + money(igtfBs, 'Bs') + '</span></div>' : '') +
+      '<div class="rc-total"><span>TOTAL</span><span>' + money(totalBsVenta, 'Bs') + '</span></div></div>' +
+      (pagos ? '<div class="receipt__pays">' + pagos + '</div>' : '') +
+      (vueltoBs > 0.009 ? '<div><span>Vuelto</span><span>' + money(vueltoBs, 'Bs') + '</span></div>' : '') +
       '<div class="receipt__foot">Comprobante de venta. No sustituye factura fiscal del SENIAT.<br>' +
-      'Tasa usada en esta venta: ' + money(v.tasa, 'Bs') + '</div></div>';
+      'Tasa usada: ' + money(v.tasa, 'Bs') + '</div></div>';
   }
 
   function dailyReportHTML() {
     var hoy = today();
-    var vs = data.ventas.filter(function (s) { return s.fecha.slice(0,10) === hoy && s.estado !== 'Anulada'; });
+    var vs = data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === hoy && s.estado !== 'Anulada'; });
     var t = agregarVentas(vs);
     var prods = productosOrdenados(t);
     var filas = vs.map(function (s) {
       var tv = totalesVenta(s);
-      var h = new Date(s.fecha).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
-      return '<tr><td>' + esc(s.factura) + '</td><td>' + h + '</td><td>' + esc(s.clienteNombre || 'Contado') + '</td>' +
-        '<td style="text-align:right">' + money(tv.baseGravableBs, 'Bs') + '</td>' +
-        '<td style="text-align:right">' + money(tv.ivaBs, 'Bs') + '</td>' +
-        '<td style="text-align:right"><b>' + money(tv.totalBs, 'Bs') + '</b></td></tr>';
+      var h = new Date(s.fecha).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: false });
+      return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(s.factura) + ' ' + h + '</span>' +
+        '<span class="rc-item__total">' + money(tv.totalBs, 'Bs') + '</span></div>' +
+        '<div class="rc-item__row"><span class="rc-item__meta">' + esc(s.clienteNombre || 'Contado') +
+        ' - Base ' + money(tv.baseGravableBs, 'Bs') + '</span><span class="rc-item__meta">IVA ' + money(tv.ivaBs, 'Bs') + '</span></div></div>';
     }).join('');
     var filasProd = prods.map(function (x) {
-      return '<tr><td>' + esc(x.producto) + '</td><td style="text-align:right">' + qty(x.qty) + '</td>' +
-        '<td style="text-align:right">' + money(x.baseBs, 'Bs') + '</td>' +
-        '<td style="text-align:right">' + money(x.ivaBs, 'Bs') + '</td>' +
-        '<td style="text-align:right"><b>' + money(x.totalBs, 'Bs') + '</b></td></tr>';
+      return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(x.producto) + '</span>' +
+        '<span class="rc-item__total">' + money(x.totalBs, 'Bs') + '</span></div>' +
+        '<div class="rc-item__row"><span class="rc-item__meta">' + qty(x.qty) + ' - Base ' + money(x.baseBs, 'Bs') + '</span>' +
+        '<span class="rc-item__meta">IVA ' + money(x.ivaBs, 'Bs') + '</span></div></div>';
     }).join('');
     var filasMet = Object.keys(t.metodos).sort().map(function (k) {
-      return '<tr><td>' + esc(k) + '</td><td style="text-align:right">' + money(t.metodos[k], 'Bs') + '</td></tr>';
+      return '<div><span>' + esc(k) + '</span><span>' + money(t.metodos[k], 'Bs') + '</span></div>';
     }).join('');
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b>' +
-      '<div>CIERRE DE VENTAS DEL DÍA</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
-      '<div style="margin:6px 0"><b>Facturas</b></div>' +
-      '<table><thead><tr><th>Factura</th><th>Hora</th><th>Cliente</th><th style="text-align:right">Base</th><th style="text-align:right">IVA</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
-      (filas || '<tr><td colspan="6">Sin ventas</td></tr>') + '</tbody></table>' +
-      '<div style="margin-top:8px"><b>Productos vendidos</b></div>' +
-      '<table><thead><tr><th>Producto</th><th style="text-align:right">Cant.</th><th style="text-align:right">Base</th><th style="text-align:right">IVA</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
-      (filasProd || '<tr><td colspan="5">Sin productos</td></tr>') + '</tbody></table>' +
+      '<div>CIERRE DE VENTAS DEL DIA</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
+      '<div class="rc-title">Facturas (' + vs.length + ')</div>' +
+      (filas || '<div class="rc-item">Sin ventas</div>') +
+      '<div class="rc-title">Productos vendidos</div>' +
+      (filasProd || '<div class="rc-item">Sin productos</div>') +
       '<div class="receipt__tot">' +
-      '<div>Ventas: ' + vs.length + ' facturas</div>' +
-      '<div>Subtotal: ' + money(t.netoBs, 'Bs') + '</div>' +
-      '<div>Base gravable: ' + money(t.baseGravableBs, 'Bs') + '</div>' +
-      '<div>Exento: ' + money(t.exentoBs, 'Bs') + '</div>' +
-      '<div>IVA ' + esc(data.settings.iva) + '%: ' + money(t.ivaBs, 'Bs') + '</div>' +
-      (t.igtfBs ? '<div>IGTF: ' + money(t.igtfBs, 'Bs') + '</div>' : '') +
-      (t.fiadoBs ? '<div>Fiado: ' + money(t.fiadoBs, 'Bs') + '</div>' : '') +
-      '<div style="font-size:14px">TOTAL DEL DÍA: ' + money(t.totalBs, 'Bs') + '</div></div>' +
-      '<div style="margin-top:8px"><b>Pagos por método</b></div>' +
-      '<table><tbody>' + (filasMet || '<tr><td>Sin pagos</td></tr>') + '</tbody></table>' +
+      '<div><span>Subtotal</span><span>' + money(t.netoBs, 'Bs') + '</span></div>' +
+      '<div><span>Base gravable</span><span>' + money(t.baseGravableBs, 'Bs') + '</span></div>' +
+      '<div><span>Exento</span><span>' + money(t.exentoBs, 'Bs') + '</span></div>' +
+      '<div><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + money(t.ivaBs, 'Bs') + '</span></div>' +
+      (t.igtfBs > 0 ? '<div><span>IGTF 3%</span><span>' + money(t.igtfBs, 'Bs') + '</span></div>' : '') +
+      (t.fiadoBs > 0 ? '<div><span>Fiado</span><span>' + money(t.fiadoBs, 'Bs') + '</span></div>' : '') +
+      '<div class="rc-total"><span>TOTAL DIA</span><span>' + money(t.totalBs, 'Bs') + '</span></div></div>' +
+      '<div class="rc-title">Pagos por metodo</div><div class="receipt__pays">' + (filasMet || '<div><span>Sin pagos</span><span></span></div>') + '</div>' +
       '<div class="receipt__foot">Reporte interno en Bs. No es documento fiscal.</div></div>';
   }
 
   function printHTML(html, title) {
     var papel = (data.settings && data.settings.papel) === '80mm' ? '80mm' : '58mm';
     var w = papel === '80mm' ? '72mm' : '48mm';
-    var fs = papel === '80mm' ? '12px' : '11px';
+    var fs = papel === '80mm' ? '12px' : '10px';
     var css = '' +
       '@page{margin:0;size:auto;}' +
       'html,body{margin:0;padding:0;background:#fff;color:#000;}' +
-      'body{font-family:"Courier New",Courier,monospace;font-size:' + fs + ';line-height:1.35;width:' + w + ';padding:1mm 2mm;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+      'body{font-family:"Courier New",Courier,monospace;font-size:' + fs + ';line-height:1.28;width:' + w + ';padding:1mm 1.5mm;font-weight:700;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
       '*{color:#000!important;background:transparent!important;text-shadow:none!important;box-shadow:none!important;opacity:1!important;}' +
       '.receipt{width:100%;color:#000!important;}' +
       '.receipt__head{text-align:center;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:4px;font-weight:700;}' +
@@ -1334,6 +1338,20 @@ function render(keepScroll) {
       'th,td{padding:1px 0;text-align:left;vertical-align:top;word-break:break-word;color:#000!important;font-weight:700;}' +
       'th:last-child,td:last-child{text-align:right;}' +
       '.receipt__tot{border-top:2px solid #000;padding-top:4px;font-weight:900;}' +
+      '.receipt__tot>div{display:flex;justify-content:space-between;gap:4px;margin:1px 0;align-items:baseline;}' +
+      '.receipt__tot>div>span:first-child{flex:0 0 auto;}' +
+      '.receipt__tot>div>span:last-child{text-align:right;white-space:nowrap;}' +
+      '.receipt__pays{margin-top:4px;border-top:1px dashed #000;padding-top:3px;}' +
+      '.receipt__pays>div{display:flex;justify-content:space-between;gap:4px;align-items:baseline;}' +
+      '.receipt__pays>div>span:last-child{white-space:nowrap;text-align:right;}' +
+      '.rc-title{font-weight:900;text-transform:uppercase;margin-top:5px;padding-bottom:1px;border-bottom:1px solid #000;font-size:' + (papel==='80mm'?'10px':'9px') + ';}' +
+      '.rc-total{font-size:' + (papel==='80mm'?'15px':'12px') + ';font-weight:900;border-top:1px solid #000;margin-top:2px;padding-top:1px;}' +
+      '.rc-head{display:flex;justify-content:space-between;border-bottom:1px solid #000;font-size:' + (papel==='80mm'?'10px':'9px') + ';padding-bottom:1px;margin-top:4px;}' +
+      '.rc-item{padding:2px 0;border-bottom:1px dotted #000;}' +
+      '.rc-item__name{font-weight:900;word-break:break-word;}' +
+      '.rc-item__row{display:flex;justify-content:space-between;gap:6px;align-items:baseline;}' +
+      '.rc-item__meta{font-size:' + (papel==='80mm'?'10px':'9px') + ';}' +
+      '.rc-item__total{font-weight:900;white-space:nowrap;}' +
       '.receipt__foot{font-size:' + (papel==='80mm'?'10px':'9px') + ';margin-top:6px;text-align:center;line-height:1.3;font-weight:700;color:#000!important;}';
     var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + esc(title || 'Recibo') + '</title><style>' + css + '</style></head><body>' + html +
