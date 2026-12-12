@@ -103,6 +103,9 @@ if ('serviceWorker' in navigator) {
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController) return;
+      // No recargar si el cajero tiene una venta en curso: se avisa con el boton "Actualizar".
+      var pend = window.ThanPos && window.ThanPos.hasPendingWork && window.ThanPos.hasPendingWork();
+      if (pend) { window.dispatchEvent(new Event('app-update-ready')); return; }
       window.location.reload();
     });
     navigator.serviceWorker.register('./sw.js').then(function (reg) {

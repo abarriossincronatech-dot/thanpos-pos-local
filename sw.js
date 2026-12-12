@@ -1,4 +1,4 @@
-﻿const CACHE = 'thanpos-v31';
+﻿const CACHE = 'thanpos-v33';
 const PRECACHE = [
   './', './index.html', './styles.css', './app.js', './config.js',
   './manifest.json', './icon.svg', './icon-192.png', './icon-512.png',
@@ -14,8 +14,6 @@ self.addEventListener('activate', e => {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
-      .then(clients => { clients.forEach(c => { if ('navigate' in c) c.navigate(c.url).catch(() => {}); }); })
   );
 });
 self.addEventListener('fetch', e => {

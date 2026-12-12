@@ -39,7 +39,7 @@
   var ui = {
     auth: false, view: 'resumen', sideOpen: false, buscar: '', cat: 'Todas',
     cart: [], pagos: [], descGlobal: 0, clienteId: '', credito: false, holdId: null,
-    editProductId: null, editUserId: null, reportRange: '7', monedaVenta: 'USD', showDesc: false, metodoPago: 'efectivo_bs', rateStatus: 'ok', guideStep: 0, guideOpen: false, catalogSearch: '',
+    editProductId: null, editUserId: null, reportRange: 'hoy', monedaVenta: 'Bs', showDesc: false, metodoPago: 'efectivo_bs', rateStatus: 'ok', guideStep: 0, guideOpen: false, catalogSearch: '',
     lastRateFetch: null
   };
 
@@ -75,8 +75,18 @@
   }
   function uid(p) { return (p || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
-  function r2(v){ return Math.round((num(v) + Number.EPSILON) * 100) / 100; }
-  function r3(v){ return Math.round((num(v) + Number.EPSILON) * 1000) / 1000; }
+  // Redondeo half-up (alejado de cero) estable en montos grandes.
+  function roundDec(v, d) {
+    var n = num(v);
+    if (!isFinite(n)) return 0;
+    var neg = n < 0, a = Math.abs(n), f = Math.pow(10, d);
+    var p = Number(a + 'e' + d);
+    if (!isFinite(p)) p = a * f;
+    var r = Math.round(p) / f;
+    return neg ? -r : r;
+  }
+  function r2(v){ return roundDec(v, 2); }
+  function r3(v){ return roundDec(v, 3); }
   function money(n, cur) {
     var v = num(n);
     return (cur === 'Bs' ? 'Bs ' : '$ ') + v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -313,54 +323,79 @@
     return { usd: Math.max(0, usd), bs: Math.max(0, bs) };
   }
   function calc() {
-    var bruto = 0, descLineas = 0, gravable = 0, exento = 0;
+    var tasa = tasaValor() || 1;
+    var ivaPct = num(data.settings.iva) / 100;
+    // Fuente de verdad: bolivares. Cada linea se redondea a 2 decimales (half-up).
+    var brutoBs = 0, descLineasBs = 0, gravableBs = 0, exentoBs = 0;
     ui.cart.forEach(function (it) {
       var p = buscarProducto(it.productId);
       if (!p) return;
-      var linea = r2(num(it.qty) * itemPrecio(it, p));
-      var d = Math.min(r2(num(it.descuentoUsd)), linea);
-      bruto = r2(bruto + linea); descLineas = r2(descLineas + d);
-      if (p.ivaAplica) gravable = r2(gravable + linea - d); else exento = r2(exento + linea - d);
+      var precioUsd = itemPrecio(it, p);
+      var lineaUsd = r2(num(it.qty) * precioUsd);
+      var lineaBs = r2(num(it.qty) * precioUsd * tasa);
+      var dUsd = Math.min(r2(num(it.descuentoUsd)), lineaUsd);
+      var dBs = Math.min(r2(num(it.descuentoUsd) * tasa), lineaBs);
+      brutoBs = r2(brutoBs + lineaBs); descLineasBs = r2(descLineasBs + dBs);
+      if (p.ivaAplica) gravableBs = r2(gravableBs + lineaBs - dBs); else exentoBs = r2(exentoBs + lineaBs - dBs);
     });
-    var descGlobal = Math.min(r2(num(ui.descGlobal)), Math.max(0, r2(bruto - descLineas)));
-    var neto = r2(Math.max(0, bruto - descLineas - descGlobal));
-    // IVA proporcional: descuento global se reparte sobre bases ya netas de descuentos por línea.
-    var totalAfterLine = r2(gravable + exento);
-    var baseGravable = totalAfterLine > 0
-      ? r2(Math.max(0, gravable - (descGlobal * (gravable / totalAfterLine))))
+    var descGlobalBs = Math.min(r2(num(ui.descGlobal) * tasa), Math.max(0, r2(brutoBs - descLineasBs)));
+    var netoBs = r2(Math.max(0, brutoBs - descLineasBs - descGlobalBs));
+    // IVA proporcional: el descuento global se reparte sobre las bases ya netas por linea.
+    var totalAfterLineBs = r2(gravableBs + exentoBs);
+    var baseGravableBs = totalAfterLineBs > 0
+      ? r2(Math.max(0, gravableBs - (descGlobalBs * (gravableBs / totalAfterLineBs))))
       : 0;
-    var baseExenta = r2(Math.max(0, neto - baseGravable));
-    var iva = r2(baseGravable * (num(data.settings.iva) / 100));
+    var baseExentaBs = r2(Math.max(0, netoBs - baseGravableBs));
+    // IVA: porcentaje exacto sobre la base gravable EN BOLIVARES.
+    var ivaBs = r2(baseGravableBs * ivaPct);
 
-    var tasa = tasaValor() || 1;
-    var pagosBsUsd = 0, pagosDivisaEfectivoUsd = 0, pagosUsd = 0, pagosDigitalUsd = 0;
+    var pagosTotalBs = 0, pagosFiadoBs = 0, pagosDivisaEfectivoBs = 0;
     ui.pagos.forEach(function (p) {
-      var m = num(p.monto);
-      if (p.id === 'fiado') { pagosUsd = r2(pagosUsd + m); return; } // fiado: crédito, no IGTF
-      if (p.moneda === 'Bs') { var ub = r2(m / tasa); pagosBsUsd = r2(pagosBsUsd + ub); pagosUsd = r2(pagosUsd + ub); }
-      else {
-        var ud = r2(m);
-        pagosUsd = r2(pagosUsd + ud);
-        // IGTF en Venezuela aplica a pagos en divisas en efectivo, no a Zelle/transferencias digitales.
-        if (p.id === 'efectivo_usd') pagosDivisaEfectivoUsd = r2(pagosDivisaEfectivoUsd + ud);
-        else pagosDigitalUsd = r2(pagosDigitalUsd + ud);
-      }
+      var mBs = p.moneda === 'Bs' ? r2(num(p.monto)) : r2(num(p.monto) * tasa);
+      if (p.id === 'fiado') { pagosFiadoBs = r2(pagosFiadoBs + mBs); return; } // fiado: credito, no IGTF
+      pagosTotalBs = r2(pagosTotalBs + mBs);
+      // IGTF en Venezuela aplica a pagos en divisas en efectivo, no a Zelle/transferencias digitales.
+      if (p.id === 'efectivo_usd') pagosDivisaEfectivoBs = r2(pagosDivisaEfectivoBs + mBs);
     });
+    var pagadoBs = r2(pagosTotalBs + pagosFiadoBs);
 
-    // IGTF (Venezuela): 3% solo sobre el monto en divisas EN EFECTIVO aplicado a la deuda (base sin IGTF), no sobre vuelto ni sobre Zelle/Binance.
-    var baseSinIGTF = r2(neto + iva);
-    var igtf = 0;
-    if (data.settings.igtfActivo && pagosDivisaEfectivoUsd > 0) {
+    // IGTF: 3% solo sobre divisas EN EFECTIVO aplicadas a la deuda (base sin IGTF), no sobre vuelto ni Zelle/Binance.
+    // Productos con igftexento:true quedan fuera de la base IGTF.
+    var baseSinIGTFBs = r2(netoBs + ivaBs);
+    var igtfBs = 0;
+    if (data.settings.igtfActivo && pagosDivisaEfectivoBs > 0) {
       var rateIgtf = num(data.settings.igtf) / 100;
-      var restante = Math.max(0, r2(baseSinIGTF - pagosBsUsd - pagosDigitalUsd));
-      var sujeto = Math.min(pagosDivisaEfectivoUsd, restante);
-      igtf = r2(Math.max(0, sujeto * rateIgtf));
+      var baseExentaIgtfBs = 0;
+      ui.cart.forEach(function (it) {
+        var p = buscarProducto(it.productId);
+        if (!p || !p.igftexento) return;
+        var lineaBs = r2(num(it.qty) * itemPrecio(it, p) * tasa);
+        var dBsItem = Math.min(r2(num(it.descuentoUsd) * tasa), lineaBs);
+        var baseItem = r2(Math.max(0, lineaBs - dBsItem));
+        var ivaItem = p.ivaAplica ? r2(baseItem * ivaPct) : 0;
+        baseExentaIgtfBs = r2(baseExentaIgtfBs + baseItem + ivaItem);
+      });
+      var baseIgtfAplicable = Math.max(0, r2(baseSinIGTFBs - baseExentaIgtfBs));
+      var pagosNoEfectivoUsdBs = r2(pagosTotalBs - pagosDivisaEfectivoBs);
+      var restanteBs = Math.max(0, r2(baseIgtfAplicable - pagosNoEfectivoUsdBs));
+      var sujetoBs = Math.min(pagosDivisaEfectivoBs, restanteBs);
+      igtfBs = r2(Math.max(0, sujetoBs * rateIgtf));
     }
-    var total = r2(baseSinIGTF + igtf);
-    var cambio = r2(pagosUsd - total);
-    return { bruto: r2(bruto), descuentos: r2(descLineas + descGlobal), neto: neto, gravable: baseGravable,
-      exento: baseExenta, iva: iva, igtf: igtf, total: total, pagado: pagosUsd, cambio: cambio,
-      totalBs: r2(total * tasa) };
+    var totalBs = r2(baseSinIGTFBs + igtfBs);
+    var cambioBs = r2(pagadoBs - totalBs);
+    var descuentosBs = r2(descLineasBs + descGlobalBs);
+    // Los montos en USD quedan solo como referencia equivalente, derivados de los Bs.
+    return { tasa: tasa,
+      brutoBs: r2(brutoBs), bruto: r2(brutoBs / tasa),
+      descuentosBs: r2(descuentosBs), descuentos: r2(descuentosBs / tasa),
+      netoBs: r2(netoBs), neto: r2(netoBs / tasa),
+      baseGravableBs: r2(baseGravableBs), gravable: r2(baseGravableBs / tasa),
+      exentoBs: r2(baseExentaBs), exento: r2(baseExentaBs / tasa),
+      ivaBs: r2(ivaBs), iva: r2(ivaBs / tasa),
+      igtfBs: r2(igtfBs), igtf: r2(igtfBs / tasa),
+      totalBs: r2(totalBs), total: r2(totalBs / tasa),
+      pagadoBs: r2(pagadoBs), pagado: r2(pagadoBs / tasa),
+      cambioBs: r2(cambioBs), cambio: r2(cambioBs / tasa) };
   }
 
   /* --------------------------- Render --------------------------- */
@@ -592,14 +627,14 @@ function render(keepScroll) {
       var p = buscarProducto(it.productId); if (!p) return '';
       var precio = itemPrecio(it, p);
       return '<div class="citem"><div><div class="citem__name">' + esc(p.nombre) + '</div>' +
-        '<div class="citem__meta">' + money(precio, 'USD') + ' / ' + esc(it.unidad) + '</div>' +
+        '<div class="citem__meta">' + money(precio * tasaValor(), 'Bs') + ' / ' + esc(it.unidad) + '</div>' +
         '<div class="citem__ctrls"><button class="iconbtn iconbtn--sm" data-action="qty-minus" data-idx="' + idx + '" aria-label="Quitar uno">' + ico('minus') + '</button>' +
         '<input class="qty" inputmode="decimal" value="' + esc(it.qty) + '" data-input="qty" data-idx="' + idx + '" aria-label="Cantidad">' +
         '<button class="iconbtn iconbtn--sm" data-action="qty-plus" data-idx="' + idx + '" aria-label="Agregar uno">' + ico('plus') + '</button>' +
         '<select class="unit" data-change="unit" data-idx="' + idx + '" aria-label="Unidad">' +
         unidadesPosibles(p.unidad).map(function (u) { return '<option' + (u === it.unidad ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' +
         '<button class="btn btn--sm btn--bad" data-action="remove-item" data-idx="' + idx + '">Quitar</button></div></div>' +
-        '<div><div class="citem__total">' + money(num(it.qty) * precio - num(it.descuentoUsd), 'USD') + '</div>' +
+        '<div><div class="citem__total">' + money((num(it.qty) * precio - num(it.descuentoUsd)) * tasaValor(), 'Bs') + '</div>' +
         '<button class="btn btn--sm" data-action="desc-item" data-idx="' + idx + '">Desc.</button></div></div>';
     }).join('') : '<div class="empty">' + ico('cart') + '<div>Busca un producto para empezar la venta</div></div>';
     var payRows = ui.pagos.map(function (p, idx) {
@@ -635,9 +670,9 @@ function render(keepScroll) {
       '</section><aside class="cart" aria-label="Carrito de venta">' +
       '<div class="cart__head"><div class="card__title">Venta actual</div><div class="row" style="gap:6px"><button class="btn btn--sm' + (ui.monedaVenta==='USD'?' is-active':'') + '" data-action="set-moneda" data-moneda="USD">$ USD</button><button class="btn btn--sm' + (ui.monedaVenta==='Bs'?' is-active':'') + '" data-action="set-moneda" data-moneda="Bs">Bs</button><button class="btn btn--sm btn--bad" data-action="clear-cart" aria-label="Vaciar carrito">' + ico('trash') + ' Vaciar</button></div></div>' +
       '<div class="cart__items">' + items + '</div>' +
-      '<div class="totals"><div class="totalrow"><span>Subtotal</span><span>' + money(c.neto, 'USD') + '</span></div>' +
-      '<div class="totalrow"><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + money(c.iva, 'USD') + '</span></div>' +
-      (data.settings.igtfActivo ? '<div class="totalrow"><span>IGTF ' + esc(data.settings.igtf) + '%</span><span>' + money(c.igtf, 'USD') + '</span></div>' : '') +
+      '<div class="totals"><div class="totalrow"><span>Subtotal</span><span>' + (ui.monedaVenta === 'Bs' ? money(c.netoBs, 'Bs') : money(c.neto, 'USD')) + '</span></div>' +
+      '<div class="totalrow"><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + (ui.monedaVenta === 'Bs' ? money(c.ivaBs, 'Bs') : money(c.iva, 'USD')) + '</span></div>' +
+      (data.settings.igtfActivo ? '<div class="totalrow"><span>IGTF ' + esc(data.settings.igtf) + '%</span><span>' + (ui.monedaVenta === 'Bs' ? money(c.igtfBs, 'Bs') : money(c.igtf, 'USD')) + '</span></div>' : '') +
       (ui.monedaVenta === 'Bs'
         ? '<div class="totalrow totalrow--big"><span>Total a cobrar</span><span aria-live="polite">' + money(c.totalBs, 'Bs') + '</span></div><div class="totalrow"><span>Equivalente en USD</span><span>' + money(c.total, 'USD') + '</span></div>'
         : '<div class="totalrow totalrow--big"><span>Total a cobrar</span><span aria-live="polite">' + money(c.total, 'USD') + '</span></div><div class="totalrow"><span>Equivalente en Bs</span><span>' + money(c.totalBs, 'Bs') + '</span></div>') +
@@ -647,7 +682,7 @@ function render(keepScroll) {
         : '<button class="btn btn--sm" data-action="toggle-desc">' + ico('plus') + ' Agregar descuento (opcional)</button><div style="height:12px"></div>') +
       '<div class="field"><label>Método de pago</label><div class="btn-group" id="pay-methods">' + METODOS.map(function(m){ return '<button type="button" class="btn btn--sm' + (ui.metodoPago===m.id?' is-active':'') + '" data-action="set-pay-method" data-value="' + m.id + '">' + esc(m.label) + '</button>'; }).join('') + '</div></div>' +
       '<div style="height:10px"></div>' +
-      '<div class="split"><div class="field"><label for="pay-amount" id="pay-amount-label">Monto (' + ((METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{}).moneda||'USD') + ')</label><input id="pay-amount" data-input="pay-amount" inputmode="decimal" placeholder="0,00" value="' + (function(){ var _m=(METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{moneda:"USD"}); var _rest=Math.max(0,num(c.total)-num(c.pagado)); if(_rest<=0.001) return ""; var _v=_m.moneda==="Bs"?(_rest*tasaValor()):_rest; return num(_v).toFixed(2); })() + '"></div>' +
+      '<div class="split"><div class="field"><label for="pay-amount" id="pay-amount-label">Monto (' + ((METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{}).moneda||'USD') + ')</label><input id="pay-amount" data-input="pay-amount" inputmode="decimal" placeholder="0,00" value="' + (function(){ var _m=(METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{moneda:"USD"}); var _rest=Math.max(0,num(c.totalBs)-num(c.pagadoBs)); if(_rest<=0.001) return ""; var _v=_m.moneda==="Bs"?_rest:r2(_rest/(tasaValor()||1)); return num(_v).toFixed(2); })() + '"></div>' +
       '<div class="field"><label>&nbsp;</label><button class="btn btn--block" data-action="add-pay">' + ico('plus') + ' Agregar pago</button></div></div>' +
       '<div class="pays">' + payRows + '</div>' +
       '<div class="field"><label for="sale-client">Cliente (para fiado / crédito)</label><div class="row" style="gap:8px"><select id="sale-client" style="flex:1"><option value="">Sin cliente</option>' + clientOptions + '</select><button class="btn btn--sm" data-action="new-client-sale" aria-label="Crear cliente">' + ico('plus') + ' Nuevo</button></div></div>' +
@@ -655,7 +690,7 @@ function render(keepScroll) {
       '<div style="font-size:13px;color:var(--muted,#64748b);font-weight:700;margin-bottom:6px">Cambio a devolver</div>' +
       '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:baseline">' +
       '<div><span style="font-size:22px;font-weight:800;color:var(--ok,#16a34a)" id="vuelto-usd-disp">' + (c.cambio>0.01?money(c.cambio,'USD'):'$0,00') + '</span></div>' +
-      '<div><span style="font-size:18px;font-weight:700;color:var(--text,#1a2742)" id="vuelto-bs-disp">' + (c.cambio>0.01?money(c.cambio*tasaValor(),'Bs'):'Bs 0,00') + '</span></div>' +
+      '<div><span style="font-size:18px;font-weight:700;color:var(--text,#1a2742)" id="vuelto-bs-disp">' + (c.cambioBs>0.01?money(c.cambioBs,'Bs'):'Bs 0,00') + '</span></div>' +
       '</div></div>' +
       '<div class="field__hint" style="margin-top:6px">' + esc(sugerencia) + '</div>' +
       '<div style="height:14px"></div>' +
@@ -954,11 +989,36 @@ function render(keepScroll) {
   function tasaVenta(s) { return num(s.tasa) || tasaValor() || 1; }
   function totalesVenta(s) {
     var rate = tasaVenta(s);
+    // Ventas nuevas: los Bs son la fuente de verdad (guardados en la venta).
+    var esBs = num(s.totalBs) > 0 && num(s.subtotalBs) > 0;
     var items = (s.items || []).map(function (it) {
       var p = buscarProducto(it.productId);
-      var grava = p ? !!p.ivaAplica : (it.ivaAplica !== false);
-      return { producto: it.nombre || (p ? p.nombre : ''), qty: num(it.qty), unidad: it.unidad, totalUsd: num(it.totalUsd), grava: grava };
+      var grava = it.ivaAplica != null ? !!it.ivaAplica : (p ? !!p.ivaAplica : (it.ivaAplica !== false));
+      return { producto: it.nombre || (p ? p.nombre : ''), qty: num(it.qty), unidad: it.unidad,
+        totalUsd: num(it.totalUsd), grava: grava,
+        totalBsLinea: it.totalBs != null ? num(it.totalBs) : r2(num(it.totalUsd) * rate) };
     });
+    if (esBs) {
+      var lineSumBs = items.reduce(function (a, x) { return a + x.totalBsLinea; }, 0);
+      var netoBs = num(s.subtotalBs) || lineSumBs;
+      var scaleBs = lineSumBs > 0 ? netoBs / lineSumBs : 1;
+      var baseGravBs = 0;
+      items.forEach(function (x) {
+        x.baseBs = r2(x.totalBsLinea * scaleBs);
+        x.baseUsd = r2(x.baseBs / rate);
+        if (x.grava) baseGravBs = r2(baseGravBs + x.baseBs);
+      });
+      var ivaBsVenta = num(s.ivaBs);
+      items.forEach(function (x) {
+        x.ivaBs = x.grava && baseGravBs > 0 ? r2(ivaBsVenta * (x.baseBs / baseGravBs)) : 0;
+        x.ivaUsd = r2(x.ivaBs / rate);
+        x.totalBs = r2(x.baseBs + x.ivaBs);
+      });
+      return { rate: rate, items: items, netoBs: r2(num(s.subtotalBs)), baseGravableBs: r2(num(s.baseBs)),
+        exentoBs: r2(num(s.exentoBs)), ivaBs: r2(num(s.ivaBs)), igtfBs: r2(num(s.igtfBs)),
+        totalBs: r2(num(s.totalBs)), totalUsd: num(s.totalUsd) };
+    }
+    // Compatibilidad: venta antigua guardada solo en USD (se recalcula igual que antes).
     var lineSum = items.reduce(function (a, x) { return a + x.totalUsd; }, 0);
     var netoUsd = num(s.subtotalUsd) || lineSum;
     var scale = lineSum > 0 ? netoUsd / lineSum : 1;
@@ -990,7 +1050,7 @@ function render(keepScroll) {
       t.igtfBs = r2(t.igtfBs + tv.igtfBs);
       t.totalBs = r2(t.totalBs + tv.totalBs);
       t.totalUsd = r2(t.totalUsd + tv.totalUsd);
-      t.fiadoBs = r2(t.fiadoBs + num(s.fiadoUsd) * tv.rate);
+      t.fiadoBs = r2(t.fiadoBs + (s.fiadoBs != null ? num(s.fiadoBs) : num(s.fiadoUsd) * tv.rate));
       (s.pagos || []).forEach(function (p) {
         var b = p.moneda === 'Bs' ? num(p.monto) : r2(num(p.monto) * tv.rate);
         t.metodos[p.label] = r2((t.metodos[p.label] || 0) + b);
@@ -1011,9 +1071,17 @@ function render(keepScroll) {
   }
 
   function viewReportes() {
-    var dias = ui.reportRange === 'todos' ? 99999 : num(ui.reportRange);
-    var corte = new Date(); corte.setDate(corte.getDate() - dias);
-    var vs = data.ventas.filter(function (s) { return new Date(s.fecha) >= corte && s.estado !== 'Anulada'; });
+    var hoy = today();
+    var vs;
+    if (ui.reportRange === 'hoy') {
+      vs = data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === hoy && s.estado !== 'Anulada'; });
+    } else if (ui.reportRange === 'todos') {
+      vs = data.ventas.filter(function (s) { return s.estado !== 'Anulada'; });
+    } else {
+      var dias = Math.max(1, num(ui.reportRange));
+      var corte = new Date(); corte.setHours(0,0,0,0); corte.setDate(corte.getDate() - (dias - 1));
+      vs = data.ventas.filter(function (s) { return new Date(s.fecha) >= corte && s.estado !== 'Anulada'; });
+    }
     var t = agregarVentas(vs);
     var prods = productosOrdenados(t);
     var topRows = prods.slice(0, 8).map(function (x) {
@@ -1034,19 +1102,20 @@ function render(keepScroll) {
         '<td>' + esc(s.usuarioNombre || '') + '</td><td>' + (s.estado==='Anulada'?'<span class="pill pill--bad">Anulada</span>':'<span class="pill pill--ok">Cobrada</span>') + '</td>' +
         '<td>' + (s.estado!=='Anulada' && esAdmin() ? '<button class="btn btn--sm btn--bad" data-action="anular-venta" data-id="' + esc(s.id) + '">Anular</button>' : '') + '</td></tr>';
     }).join('');
-    return head('Reportes', 'Todo en bolívares: ventas, base gravable, exento, IVA y productos. Para contabilidad.',
+    var rangoLabel = ui.reportRange === 'hoy' ? 'de hoy' : (ui.reportRange === 'todos' ? 'historico completo' : 'de los ultimos ' + ui.reportRange + ' dias');
+    return head('Reportes', 'Reporte diario en bolivares (por defecto solo hoy). Puedes ver historial por rango sin perder ventas anteriores.',
       '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del día</button>' +
       '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV (Bs)</button>' +
       '<button class="btn" data-action="backup">' + ico('save') + ' Respaldo JSON</button>') +
       '<div class="grid grid--kpi">' +
-      kpi('Ventas del periodo', money(t.totalBs, 'Bs'), t.facturas + ' facturas', '#4d7cff14') +
+      kpi('Ventas ' + (ui.reportRange === 'hoy' ? 'de hoy' : 'del periodo'), money(t.totalBs, 'Bs'), t.facturas + ' facturas (' + rangoLabel + ')', '#4d7cff14') +
       kpi('Base gravable', money(t.baseGravableBs, 'Bs'), 'Sujeta a IVA ' + data.settings.iva + '%', '#5ce6ad14') +
       kpi('IVA recaudado', money(t.ivaBs, 'Bs'), 'Exento: ' + money(t.exentoBs, 'Bs'), '#78d2ff12') +
       kpi('Fiado del periodo', money(t.fiadoBs, 'Bs'), 'Por cobrar', '#ffd06b14') +
       '</div>' +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div class="card__title">Facturas (en Bs)</div>' +
       '<select id="report-range" data-change="report-range" style="width:auto;height:42px">' +
-      [['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['todos', 'Todo']].map(function (o) {
+      [['hoy', 'Hoy'], ['7', '7 días'], ['30', '30 días'], ['90', '90 días'], ['todos', 'Todo']].map(function (o) {
         return '<option value="' + o[0] + '"' + (ui.reportRange === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<div class="tablewrap"><table><thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th class="num">Base</th><th class="num">Exento</th><th class="num">IVA</th><th class="num">Total Bs</th><th>Cajero</th><th>Estado</th><th></th></tr></thead><tbody>' +
@@ -1179,16 +1248,18 @@ function render(keepScroll) {
     function rollbackPending(){ if(pendingAdded){ ui.pagos.pop(); pendingAdded=false; } ui.confirmando=false; }
     var esFiado = ui.pagos.some(function (p) { return p.id === 'fiado'; });
     var pagosContado = ui.pagos.filter(function (p) { return p.id !== 'fiado'; });
-    var pagadoUsd = pagosContado.reduce(function (s, p) {
-      return s + (p.moneda === 'Bs' ? num(p.monto) / (tasaValor() || 1) : num(p.monto));
-    }, 0);
-    var fiadoUsd = esFiado ? Math.max(0, c.total - pagadoUsd) : 0;
+    var pagadoBs = r2(pagosContado.reduce(function (s, p) {
+      return s + (p.moneda === 'Bs' ? num(p.monto) : num(p.monto) * (tasaValor() || 1));
+    }, 0));
+    var fiadoBs = esFiado ? Math.max(0, r2(c.totalBs - pagadoBs)) : 0;
+    var fiadoUsd = r2(fiadoBs / (tasaValor() || 1));
     if (esFiado && !ui.clienteId) { rollbackPending(); toast('Selecciona el cliente para el fiado'); return; }
     if (!esFiado && ui.pagos.length === 0) { rollbackPending(); toast('Agrega al menos un método de pago'); return; }
-    if (!esFiado && pagadoUsd + 0.01 < c.total) { rollbackPending(); toast('El pago no cubre el total: faltan ' + money(c.total - pagadoUsd, 'USD')); return; }
-    var cambioUsd = !esFiado && c.cambio > 0.01 ? r2(c.cambio) : 0;
-    var vueltoUsd = cambioUsd;
-    var vueltoBs = !esFiado && c.cambio > 0.01 ? r2(c.cambio * tasaValor()) : 0;
+    if (!esFiado && r2(pagadoBs + 0.01) < c.totalBs) { rollbackPending(); toast('El pago no cubre el total: faltan ' + money(c.totalBs - pagadoBs, 'Bs')); return; }
+    var cambioBs = !esFiado && c.cambioBs > 0.01 ? r2(c.cambioBs) : 0;
+    var vueltoBs = cambioBs;
+    var vueltoUsd = r2(cambioBs / (tasaValor() || 1));
+    var cambioUsd = vueltoUsd;
     for (var i = 0; i < ui.cart.length; i++) {
       var it = ui.cart[i], p = buscarProducto(it.productId);
       if (!p || num(p.stock) < itemBase(it, p)) { rollbackPending(); toast('Stock insuficiente: ' + (p ? p.nombre : 'producto')); return; }
@@ -1199,21 +1270,30 @@ function render(keepScroll) {
       toast('El cliente supera su límite de fiado'); return;
     }
     var factura = 'F-' + String(data.settings.nextFactura++).padStart(6, '0');
+    var tasaV = tasaValor() || 1;
     var items = ui.cart.map(function (it) {
       var p = buscarProducto(it.productId);
       var precio = itemPrecio(it, p);
+      var lineaBs = r2(num(it.qty) * precio * tasaV);
+      var descBs = r2(num(it.descuentoUsd) * tasaV);
       return { productId: p.id, nombre: p.nombre, qty: num(it.qty), unidad: it.unidad,
-        precioUsd: precio, descuentoUsd: num(it.descuentoUsd), totalUsd: num(it.qty) * precio - num(it.descuentoUsd) };
+        precioUsd: precio, descuentoUsd: num(it.descuentoUsd), totalUsd: r2(num(it.qty) * precio - num(it.descuentoUsd)),
+        ivaAplica: !!p.ivaAplica, precioBs: r2(precio * tasaV), descuentoBs: descBs,
+        totalBs: r2(Math.max(0, lineaBs - descBs)) };
     });
     var venta = {
       id: uid('v'), factura: factura, fecha: new Date().toISOString(),
       usuarioId: data.usuarioActivo, usuarioNombre: usuario ? usuario.nombre : '',
       clienteId: esFiado && cliente ? cliente.id : '', clienteNombre: esFiado && cliente ? cliente.nombre : 'Contado',
-      items: items, subtotalUsd: c.neto, descuentoUsd: c.descuentos, baseUsd: c.neto - c.exento,
-      ivaUsd: c.iva, igtfUsd: c.igtf, totalUsd: c.total, tasa: tasaValor(), tasaLabel: tasaLabel(),
+      items: items, subtotalUsd: c.neto, descuentoUsd: c.descuentos, baseUsd: c.gravable,
+      ivaUsd: c.iva, igtfUsd: c.igtf, totalUsd: c.total, tasa: tasaV, tasaLabel: tasaLabel(),
+      monedaBase: 'Bs',
+      subtotalBs: c.netoBs, baseBs: c.baseGravableBs, exentoBs: c.exentoBs, ivaBs: c.ivaBs,
+      igtfBs: c.igtfBs, totalBs: c.totalBs, descuentoBs: c.descuentosBs,
       pagos: pagosContado.map(function (p) { return { id: p.id, label: p.label, moneda: p.moneda, monto: num(p.monto) }; })
         .concat(esFiado ? [{ id: 'fiado', label: 'Fiado', moneda: 'USD', monto: fiadoUsd }] : []),
-      fiadoUsd: fiadoUsd, vueltoUsd: vueltoUsd, vueltoBs: vueltoBs, cambioUsd: cambioUsd, estado: 'Cobrada', notaFiscal: ''
+      fiadoUsd: fiadoUsd, fiadoBs: fiadoBs, vueltoUsd: vueltoUsd, vueltoBs: vueltoBs,
+      cambioUsd: cambioUsd, cambioBs: cambioBs, estado: 'Cobrada', notaFiscal: ''
     };
     items.forEach(function (it) {
       var p = buscarProducto(it.productId);
@@ -1228,7 +1308,7 @@ function render(keepScroll) {
       cliente.saldoUsd = num(cliente.saldoUsd) + fiadoUsd;
     }
     data.ventas.push(venta);
-    audit('Venta ' + factura, money(c.total, 'USD') + (esFiado ? ' ? fiado a ' + cliente.nombre : ''));
+    audit('Venta ' + factura, money(c.totalBs, 'Bs') + (esFiado ? ' ? fiado a ' + cliente.nombre : ''));
     if (ui.holdId) data.holds = data.holds.filter(function (h) { return h.id !== ui.holdId; });
     save();
     resetCart();
@@ -1243,11 +1323,13 @@ function render(keepScroll) {
   }
   function receiptHTML(v) {
     var tasa = num(v.tasa) || tasaValor() || 1;
+    // Ventas nuevas guardan los montos en Bs. Las viejas (sin totalBs) se reimprimen igual que se cobraron.
+    var esBs = num(v.totalBs) > 0 && num(v.subtotalBs) > 0;
     var filas = v.items.map(function (it) {
       var p = buscarProducto(it.productId);
-      var grava = p ? !!p.ivaAplica : (it.ivaAplica !== false);
-      var precioBs = num(it.precioUsd) * tasa;
-      var totalBs = num(it.totalUsd) * tasa;
+      var grava = it.ivaAplica != null ? !!it.ivaAplica : (p ? !!p.ivaAplica : (it.ivaAplica !== false));
+      var precioBs = esBs && it.precioBs != null ? num(it.precioBs) : num(it.precioUsd) * tasa;
+      var totalBs = esBs && it.totalBs != null ? num(it.totalBs) : num(it.totalUsd) * tasa;
       var cant = qty(it.qty) + ' ' + esc(it.unidad || 'un');
       var meta = num(it.qty) !== 1 ? cant + ' x ' + money(precioBs, 'Bs') : cant;
       return '<div class="rc-item"><div class="rc-item__name">' + esc(it.nombre) + ' (' + (grava ? 'G' : 'E') + ')</div>' +
@@ -1257,13 +1339,24 @@ function render(keepScroll) {
     var pagos = v.pagos.map(function (p) {
       return '<div><span>' + esc(p.label) + '</span><span>' + money(p.monto, p.moneda) + '</span></div>';
     }).join('');
-    var subtotalBs = num(v.subtotalUsd) * tasa;
-    var ivaBs = num(v.ivaUsd) * tasa;
-    var igtfBs = num(v.igtfUsd) * tasa;
-    var totalBsVenta = num(v.totalUsd) * tasa;
-    var vueltoBs = num(v.vueltoBs) || r2(num(v.vueltoUsd) * tasa);
-    var baseBs = num(v.baseUsd) * tasa;
-    var exentoBs = Math.max(0, subtotalBs - baseBs);
+    var subtotalBs, ivaBs, igtfBs, totalBsVenta, baseBs, exentoBs;
+    if (esBs) {
+      subtotalBs = r2(num(v.subtotalBs));
+      baseBs = r2(num(v.baseBs));
+      exentoBs = r2(num(v.exentoBs));
+      ivaBs = r2(num(v.ivaBs));
+      igtfBs = r2(num(v.igtfBs));
+      totalBsVenta = r2(num(v.totalBs));
+    } else {
+      // Compatibilidad: factura antigua guardada solo en USD.
+      subtotalBs = num(v.subtotalUsd) * tasa;
+      ivaBs = num(v.ivaUsd) * tasa;
+      igtfBs = num(v.igtfUsd) * tasa;
+      totalBsVenta = num(v.totalUsd) * tasa;
+      baseBs = num(v.baseUsd) * tasa;
+      exentoBs = Math.max(0, subtotalBs - baseBs);
+    }
+    var vueltoBs = v.vueltoBs != null && num(v.vueltoBs) > 0 ? num(v.vueltoBs) : (esBs ? num(v.cambioBs) : r2(num(v.vueltoUsd) * tasa));
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b><div>RIF ' + esc(data.settings.rif) + '</div>' +
       '<div>' + esc(data.settings.direccion) + '</div><div>Factura ' + esc(v.factura) + ' - ' + fechaHora(v.fecha) + '</div>' +
       '<div>Cajero: ' + esc(v.usuarioNombre) + '</div></div>' +
@@ -1274,7 +1367,7 @@ function render(keepScroll) {
         ? '<div><span>Base gravable</span><span>' + money(baseBs, 'Bs') + '</span></div><div><span>Exento</span><span>' + money(exentoBs, 'Bs') + '</span></div>'
         : '') +
       '<div><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + money(ivaBs, 'Bs') + '</span></div>' +
-      (num(v.igtfUsd) > 0 ? '<div><span>IGTF 3%</span><span>' + money(igtfBs, 'Bs') + '</span></div>' : '') +
+      (igtfBs > 0.009 ? '<div><span>IGTF 3%</span><span>' + money(igtfBs, 'Bs') + '</span></div>' : '') +
       '<div class="rc-total"><span>TOTAL</span><span>' + money(totalBsVenta, 'Bs') + '</span></div></div>' +
       (pagos ? '<div class="receipt__pays">' + pagos + '</div>' : '') +
       (vueltoBs > 0.009 ? '<div><span>Vuelto</span><span>' + money(vueltoBs, 'Bs') + '</span></div>' : '') +
@@ -1465,9 +1558,10 @@ function render(keepScroll) {
       if (m.id === 'fiado' && monto <= 0) {
         var cFiado = calc();
         var pagado = ui.pagos.reduce(function (s, p) {
-          return s + (p.id === 'fiado' ? 0 : (p.moneda === 'Bs' ? num(p.monto) / (tasaValor() || 1) : num(p.monto)));
+          return s + (p.id === 'fiado' ? 0 : (p.moneda === 'Bs' ? num(p.monto) : num(p.monto) * (tasaValor() || 1)));
         }, 0);
-        monto = Math.max(0, cFiado.total - pagado);
+        var restBs = Math.max(0, r2(cFiado.totalBs - pagado));
+        monto = m.moneda === 'Bs' ? restBs : r2(restBs / (tasaValor() || 1));
       }
       if (monto <= 0) { toast('Escribe un monto mayor a cero'); return; }
       ui.pagos.push({ id: m.id, label: m.label, moneda: m.moneda, monto: monto });
@@ -2173,14 +2267,43 @@ function render(keepScroll) {
   }
   function updateCartOnly() {
     var c = calc();
-    var totalEl = document.querySelector('.totalrow--big span:last-child');
-    if (totalEl) totalEl.textContent = money(c.total, 'USD');
-    var rows = document.querySelectorAll('.totalrow span:last-child');
-    if (rows.length) rows[rows.length - 1].textContent = money(c.totalBs, 'Bs');
+    var totalRow = document.querySelector('.totalrow--big span:last-child');
+    if (totalRow) totalRow.textContent = ui.monedaVenta === 'Bs' ? money(c.totalBs, 'Bs') : money(c.total, 'USD');
+    var allRows = document.querySelectorAll('.totals .totalrow:not(.totalrow--big) span:last-child');
+    if (allRows.length >= 2) {
+      allRows[0].textContent = ui.monedaVenta === 'Bs' ? money(c.netoBs, 'Bs') : money(c.neto, 'USD');
+      allRows[1].textContent = ui.monedaVenta === 'Bs' ? money(c.ivaBs, 'Bs') : money(c.iva, 'USD');
+      var next = 2;
+      if (data.settings.igtfActivo && allRows.length >= 4) {
+        allRows[next].textContent = ui.monedaVenta === 'Bs' ? money(c.igtfBs, 'Bs') : money(c.igtf, 'USD');
+        next++;
+      }
+      if (allRows[next]) allRows[next].textContent = ui.monedaVenta === 'Bs' ? money(c.total, 'USD') : money(c.totalBs, 'Bs');
+    }
+    var lineTotals = document.querySelectorAll('.citem__total');
+    ui.cart.forEach(function (it, idx) {
+      var p = buscarProducto(it.productId);
+      if (!p || !lineTotals[idx]) return;
+      var precio = itemPrecio(it, p);
+      var lineBs = (num(it.qty) * precio - num(it.descuentoUsd)) * tasaValor();
+      lineTotals[idx].textContent = money(lineBs, 'Bs');
+    });
     var vud = document.getElementById('vuelto-usd-disp');
     var vbd = document.getElementById('vuelto-bs-disp');
     if (vud) vud.textContent = c.cambio > 0.01 ? money(c.cambio,'USD') : '$0,00';
-    if (vbd) vbd.textContent = c.cambio > 0.01 ? money(c.cambio*tasaValor(),'Bs') : 'Bs 0,00';
+    if (vbd) vbd.textContent = c.cambioBs > 0.01 ? money(c.cambioBs,'Bs') : 'Bs 0,00';
+    var payAmt = document.getElementById('pay-amount');
+    if (payAmt && document.activeElement !== payAmt) {
+      var _m = (METODOS.filter(function(x){return x.id===ui.metodoPago;})[0]||{moneda:'USD'});
+      var _rest = Math.max(0, num(c.totalBs) - num(c.pagadoBs));
+      if (_rest <= 0.001) payAmt.value = '';
+      else {
+        var _v = _m.moneda === 'Bs' ? _rest : r2(_rest / (tasaValor() || 1));
+        payAmt.value = num(_v).toFixed(2);
+      }
+      var lbl = document.getElementById('pay-amount-label');
+      if (lbl) lbl.textContent = 'Monto (' + ((_m.moneda) || 'USD') + ')';
+    }
   }
 
   /* ---------------------------- Inicio ---------------------------- */
@@ -2211,6 +2334,9 @@ function render(keepScroll) {
   window.ThanPos.setSuspended = function (suspended, reason) { data.settings.suspendido = !!suspended; data.settings.motivoBloqueo = reason || ''; save(); render(); };
   window.ThanPos.isSuspended = function () { return !!(data.settings && data.settings.suspendido); };
   window.ThanPos.lastSale = function () { return data.ventas[data.ventas.length - 1]; };
+  window.ThanPos.hasPendingWork = function () {
+    return (ui.cart && ui.cart.length > 0) || !!ui.confirmando || !!(dlg && dlg.open);
+  };
   window.ThanPos.onSale = null;
 
 })();  function syncScrollX() {
