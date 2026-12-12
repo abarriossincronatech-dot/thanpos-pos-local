@@ -153,17 +153,43 @@
   /* -------------------------- Persistencia --------------------------- */
 
   function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
+    function parse(raw) {
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!parsed || parsed.version !== VERSION || !parsed.data) return null;
       return parsed.data;
-    } catch (e) { return null; }
+    }
+    try {
+      var d = parse(localStorage.getItem(KEY));
+      if (d) return d;
+    } catch (e) {}
+    try {
+      var d2 = parse(localStorage.getItem(KEY + ':bak'));
+      if (d2) { try { localStorage.setItem(KEY, JSON.stringify({ version: VERSION, data: d2 })); } catch(_){} return d2; }
+    } catch (e) {}
+    return null;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ version: VERSION, data: data })); }
-    catch (e) { toast('No se pudo guardar: ' + e.message); }
+    var payload = JSON.stringify({ version: VERSION, data: data });
+    try {
+      localStorage.setItem(KEY, payload);
+      try { localStorage.setItem(KEY + ':bak', payload); } catch (_) {}
+      return true;
+    } catch (e) {
+      try {
+        if (data && data.audit && data.audit.length > 120) data.audit = data.audit.slice(0, 120);
+        payload = JSON.stringify({ version: VERSION, data: data });
+        localStorage.setItem(KEY, payload);
+        try { localStorage.setItem(KEY + ':bak', payload); } catch (_) {}
+        toast('Aviso: almacenamiento casi lleno. Se guardo recortando historial interno.');
+        return true;
+      } catch (e2) {
+        try { localStorage.setItem(KEY + ':bak', payload); } catch (_) {}
+        console.error('save failed', e2);
+        try { alert('No se pudo guardar en este navegador (almacenamiento lleno). Haz un respaldo JSON y libera espacio. Tus ultimas ventas pueden perderse si cierras.'); } catch(_) {}
+        return false;
+      }
+    }
   }
   function audit(accion, detalle) {
     data.audit.unshift({ id: uid('a'), fecha: new Date().toISOString(),
@@ -1074,7 +1100,7 @@ function render(keepScroll) {
     var hoy = today();
     var vs;
     if (ui.reportRange === 'hoy') {
-      vs = data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === hoy && s.estado !== 'Anulada'; });
+      vs = ventasDesdeCierre();
     } else if (ui.reportRange === 'todos') {
       vs = data.ventas.filter(function (s) { return s.estado !== 'Anulada'; });
     } else {
@@ -1104,7 +1130,8 @@ function render(keepScroll) {
     }).join('');
     var rangoLabel = ui.reportRange === 'hoy' ? 'de hoy' : (ui.reportRange === 'todos' ? 'historico completo' : 'de los ultimos ' + ui.reportRange + ' dias');
     return head('Reportes', 'Reporte diario en bolivares (por defecto solo hoy). Puedes ver historial por rango sin perder ventas anteriores.',
-      '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del día</button>' +
+      '<button class="btn" data-action="print-daily-report">' + ico('print') + ' Imprimir cierre del dia</button>' +
+      '<button class="btn" data-action="reprint-last-close">' + ico('print') + ' Reimprimir ultimo cierre</button>' +
       '<button class="btn" data-action="export-csv">' + ico('download') + ' Exportar CSV (Bs)</button>' +
       '<button class="btn" data-action="backup">' + ico('save') + ' Respaldo JSON</button>') +
       '<div class="grid grid--kpi">' +
@@ -1310,7 +1337,7 @@ function render(keepScroll) {
     data.ventas.push(venta);
     audit('Venta ' + factura, money(c.totalBs, 'Bs') + (esFiado ? ' ? fiado a ' + cliente.nombre : ''));
     if (ui.holdId) data.holds = data.holds.filter(function (h) { return h.id !== ui.holdId; });
-    save();
+    var guardado = save();
     resetCart();
     render();
     openDialog('Factura ' + factura, receiptHTML(venta),
@@ -1319,7 +1346,8 @@ function render(keepScroll) {
       '<button class="btn btn--primary" data-action="print-receipt" data-id="' + esc(venta.id) + '">' + ico('print') + ' Imprimir comprobante</button>');
     ui.confirmando = false;
     if (window.ThanPos && window.ThanPos.onSale) { try { window.ThanPos.onSale(venta); } catch (e) {} }
-    toast('Venta guardada: ' + factura);
+    if (guardado === false) toast('Venta ' + factura + ' registrada, pero NO se pudo guardar. Haz respaldo JSON ahora.');
+    else toast('Venta guardada: ' + factura);
   }
   function receiptHTML(v) {
     var tasa = num(v.tasa) || tasaValor() || 1;
@@ -1375,46 +1403,49 @@ function render(keepScroll) {
       'Tasa usada: ' + money(v.tasa, 'Bs') + '</div></div>';
   }
 
-  function dailyReportHTML() {
-    var hoy = today();
-    var vs = data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === hoy && s.estado !== 'Anulada'; });
+  function ventasDesdeCierre() {
+    var desde = data.settings && data.settings.ultimoCierreReporte ? data.settings.ultimoCierreReporte : '';
+    return data.ventas.filter(function (s) {
+      if (s.estado === 'Anulada') return false;
+      if (desde) return s.fecha > desde;
+      return s.fecha.slice(0, 10) === today();
+    });
+  }
+  function resumenCierre(vs, desde, hasta) {
     var t = agregarVentas(vs);
-    var prods = productosOrdenados(t);
-    var filas = vs.map(function (s) {
-      var tv = totalesVenta(s);
-      var h = new Date(s.fecha).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: false });
-      return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(s.factura) + ' ' + h + '</span>' +
-        '<span class="rc-item__total">' + money(tv.totalBs, 'Bs') + '</span></div>' +
-        '<div class="rc-sub"><span>' + esc(s.clienteNombre || 'Contado') + '</span>' +
-        '<span>Base ' + money(tv.baseGravableBs, 'Bs') + '</span><span>IVA ' + money(tv.ivaBs, 'Bs') + '</span></div></div>';
-    }).join('');
-    var filasProd = prods.map(function (x) {
-      return '<div class="rc-item"><div class="rc-item__row"><span class="rc-item__name">' + esc(x.producto) + '</span>' +
-        '<span class="rc-item__total">' + money(x.totalBs, 'Bs') + '</span></div>' +
-        '<div class="rc-sub"><span>' + qty(x.qty) + ' ' + esc(x.unidad || 'un') + '</span>' +
-        '<span>Base ' + money(x.baseBs, 'Bs') + '</span><span>IVA ' + money(x.ivaBs, 'Bs') + '</span></div></div>';
-    }).join('');
+    var anuladas = data.ventas.filter(function(s){
+      if (s.estado !== 'Anulada') return false;
+      if (desde) return s.fecha > desde && s.fecha <= hasta;
+      return s.fecha.slice(0,10) === String(hasta).slice(0,10);
+    }).length;
     var filasMet = Object.keys(t.metodos).sort().map(function (k) {
       return '<div><span>' + esc(k) + '</span><span>' + money(t.metodos[k], 'Bs') + '</span></div>';
     }).join('');
+    var desdeTxt = desde ? fechaHora(desde) : ('Inicio del dia ' + esc(new Date().toLocaleDateString('es-VE')));
+    var hastaTxt = fechaHora(hasta);
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b>' +
-      '<div>CIERRE DE VENTAS DEL DIA</div><div>' + esc(new Date().toLocaleDateString('es-VE')) + '</div></div>' +
-      '<div class="rc-title">Facturas (' + vs.length + ')</div>' +
-      (filas || '<div class="rc-item">Sin ventas</div>') +
-      '<div class="rc-title">Productos vendidos</div>' +
-      (filasProd || '<div class="rc-item">Sin productos</div>') +
+      '<div>CIERRE / REPORTE Z</div>' +
+      '<div>Desde: ' + desdeTxt + '</div>' +
+      '<div>Hasta: ' + hastaTxt + '</div></div>' +
       '<div class="receipt__tot">' +
+      '<div><span>Transacciones</span><span>' + t.facturas + '</span></div>' +
+      '<div><span>Anuladas</span><span>' + anuladas + '</span></div>' +
       '<div><span>Subtotal</span><span>' + money(t.netoBs, 'Bs') + '</span></div>' +
       '<div><span>Base gravable</span><span>' + money(t.baseGravableBs, 'Bs') + '</span></div>' +
       '<div><span>Exento</span><span>' + money(t.exentoBs, 'Bs') + '</span></div>' +
       '<div><span>IVA ' + esc(data.settings.iva) + '%</span><span>' + money(t.ivaBs, 'Bs') + '</span></div>' +
       (t.igtfBs > 0 ? '<div><span>IGTF 3%</span><span>' + money(t.igtfBs, 'Bs') + '</span></div>' : '') +
       (t.fiadoBs > 0 ? '<div><span>Fiado</span><span>' + money(t.fiadoBs, 'Bs') + '</span></div>' : '') +
-      '<div class="rc-total"><span>TOTAL DIA</span><span>' + money(t.totalBs, 'Bs') + '</span></div></div>' +
+      '<div class="rc-total"><span>TOTAL VENTAS</span><span>' + money(t.totalBs, 'Bs') + '</span></div></div>' +
       '<div class="rc-title">Pagos por metodo</div><div class="receipt__pays">' + (filasMet || '<div><span>Sin pagos</span><span></span></div>') + '</div>' +
-      '<div class="receipt__foot">Reporte interno en Bs. No es documento fiscal.</div></div>';
+      '<div class="receipt__foot">Resumen interno. No es documento fiscal.<br>Al cerrar, el proximo reporte inicia en cero.</div></div>';
   }
-
+  function dailyReportHTML() {
+    var desde = data.settings && data.settings.ultimoCierreReporte ? data.settings.ultimoCierreReporte : '';
+    var hasta = new Date().toISOString();
+    var vs = ventasDesdeCierre();
+    return resumenCierre(vs, desde, hasta);
+  }
   function printHTML(html, title) {
     var papel = (data.settings && data.settings.papel) === '80mm' ? '80mm' : '58mm';
     var w = papel === '80mm' ? '72mm' : '48mm';
@@ -1609,7 +1640,29 @@ function render(keepScroll) {
       save(); closeDialog(); render(); toast('Venta anulada: ' + va.factura);
       return;
     }
-    if (a === 'print-daily-report') { printHTML(dailyReportHTML(), 'Cierre del día'); return; }
+    if (a === 'print-daily-report') {
+      var desdeC = data.settings && data.settings.ultimoCierreReporte ? data.settings.ultimoCierreReporte : '';
+      var hastaC = new Date().toISOString();
+      var vsC = ventasDesdeCierre();
+      var htmlC = resumenCierre(vsC, desdeC, hastaC);
+      data.cierresReportes = data.cierresReportes || [];
+      data.cierresReportes.unshift({ id: uid('z'), desde: desdeC || null, hasta: hastaC, totalBs: agregarVentas(vsC).totalBs, facturas: vsC.length });
+      if (data.cierresReportes.length > 120) data.cierresReportes.length = 120;
+      data.settings.ultimoCierreReporte = hastaC;
+      audit('Cierre de reporte', 'Facturas: ' + vsC.length);
+      save();
+      printHTML(htmlC, 'Cierre del dia');
+      render();
+      toast(vsC.length ? 'Cierre realizado. El proximo reporte inicia en cero.' : 'Cierre realizado (sin ventas en el periodo).');
+      return;
+    }
+    if (a === 'reprint-last-close') {
+      var last = (data.cierresReportes || [])[0];
+      if (!last) { toast('No hay cierres anteriores.'); return; }
+      var vsL = data.ventas.filter(function(s){ if(s.estado==='Anulada') return false; if(last.desde) return s.fecha > last.desde && s.fecha <= last.hasta; return s.fecha.slice(0,10) === String(last.hasta).slice(0,10); });
+      printHTML(resumenCierre(vsL, last.desde || '', last.hasta), 'Reimpresion cierre');
+      return;
+    }
     if (a === 'delete-image') {
       var im = (data.imagenes||[]).filter(function(x){return x.id===id;})[0];
       if (im && im.productoId) { var pdel = buscarProducto(im.productoId); if (pdel && pdel.imagen === im.dataUrl) pdel.imagen = ''; }
@@ -2338,6 +2391,8 @@ function render(keepScroll) {
     return (ui.cart && ui.cart.length > 0) || !!ui.confirmando || !!(dlg && dlg.open);
   };
   window.ThanPos.onSale = null;
+  window.addEventListener('beforeunload', function(){ try{ save(); }catch(e){} });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden'){ try{ save(); }catch(e){} } });
 
 })();  function syncScrollX() {
     var top = document.getElementById('prod-scroll-top');
