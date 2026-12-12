@@ -15,10 +15,9 @@
     { id: 'efectivo_usd', label: 'Efectivo USD', moneda: 'USD' },
     { id: 'efectivo_bs', label: 'Efectivo Bs', moneda: 'Bs' },
     { id: 'pago_movil', label: 'Pago Móvil', moneda: 'Bs' },
+    { id: 'biopago', label: 'Biopago', moneda: 'Bs' },
     { id: 'transferencia', label: 'Transferencia', moneda: 'Bs' },
     { id: 'tarjeta', label: 'Tarjeta', moneda: 'Bs' },
-    { id: 'zelle', label: 'Zelle', moneda: 'USD' },
-    { id: 'binance', label: 'Binance Pay', moneda: 'USD' },
     { id: 'fiado', label: 'Fiado', moneda: 'USD' }
   ];
 
@@ -1156,6 +1155,8 @@ function render(keepScroll) {
       '<div class="row"><button class="btn btn--sm" data-action="backup">' + ico('download') + ' Descargar copia</button>' +
       '<label class="btn btn--sm" for="restore-file">' + ico('upload') + ' Restaurar JSON</label>' +
       '<input id="restore-file" type="file" accept="application/json,.json" data-change="restore" hidden></div>' +
+      '<div style="height:10px"></div><div class="row"><button class="btn btn--sm" data-action="cloud-backup">' + ico('upload') + ' Respaldo nube</button>' +
+      '<button class="btn btn--sm" data-action="cloud-restore">' + ico('download') + ' Restaurar nube</button></div>' +
       '<div style="height:12px"></div><button class="btn btn--sm btn--bad" data-action="clear-sales">' + ico('trash') + ' Borrar solo ventas</button>' +
       '</section></div>';
   }
@@ -1948,6 +1949,26 @@ function render(keepScroll) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
       toast('Descargado. Ejecútalo una vez para instalar inicio automático.');
+      return;
+    }
+    if (a === 'cloud-backup') {
+      if (!window.ThanPos.cloud || !window.ThanPos.cloud.isReady()) { toast('Inicia sesion en la nube para usar respaldo nube.'); return; }
+      toast('Subiendo respaldo a la nube...');
+      window.ThanPos.cloud.backupToCloud(JSON.parse(JSON.stringify({ version: VERSION, data: data, fecha: new Date().toISOString() }))).then(function(){
+        audit('Respaldo nube', 'Subido'); save(); toast('Respaldo subido a la nube.');
+      }).catch(function(e){ console.error(e); toast('No se pudo subir respaldo: ' + (e && e.message ? e.message : e)); });
+      return;
+    }
+    if (a === 'cloud-restore') {
+      if(!soloAdmin('Solo el administrador puede restaurar respaldos.')) return;
+      if (!window.ThanPos.cloud || !window.ThanPos.cloud.isReady()) { toast('Inicia sesion en la nube para restaurar.'); return; }
+      if (!confirm('Reemplazar los datos locales con el ultimo respaldo en nube?')) return;
+      window.ThanPos.cloud.restoreFromCloud().then(function(r){
+        if(!r || !r.payload) { toast('No hay respaldo en la nube.'); return; }
+        var obj = r.payload.data ? r.payload : (r.payload.version ? r.payload : null);
+        if(!obj || !obj.data) { toast('Respaldo nube invalido.'); return; }
+        data = obj.data; save(); render(); toast('Respaldo nube restaurado.');
+      }).catch(function(e){ console.error(e); toast('No se pudo restaurar: ' + (e && e.message ? e.message : e)); });
       return;
     }
     if (a === 'backup') {

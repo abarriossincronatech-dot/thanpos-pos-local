@@ -229,3 +229,13 @@ on conflict (id) do nothing;
 insert into public.invoice_settings (tenant_id, razon_social, rif, direccion)
 values ('00000000-0000-4000-8000-000000000001', 'Bodega La Esquina', 'V-12345678-9', 'Calle Principal, Caracas')
 on conflict (tenant_id) do nothing;
+
+
+-- Respaldo completo POS por tenant (usado por boton Respaldo nube)
+create table if not exists public.pos_backups (
+  tenant_id uuid primary key references public.tenants(id) on delete cascade,
+  payload jsonb not null,
+  device_id text,
+  updated_at timestamptz not null default now()
+);
+alter table public.pos_backups enable row level security;
