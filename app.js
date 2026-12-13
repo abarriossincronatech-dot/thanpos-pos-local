@@ -91,7 +91,7 @@
     return (cur === 'Bs' ? 'Bs ' : '$ ') + v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function qty(n) { return num(n).toLocaleString('es-VE', { maximumFractionDigits: 3 }); }
-  function today() { return new Date().toISOString().slice(0, 10); }
+  function today() { var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function fechaHora(iso) {
     try { return new Date(iso).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }); }
     catch (e) { return String(iso || ''); }
@@ -557,9 +557,10 @@ function render(keepScroll) {
 
   /* --------------------------- Resumen --------------------------- */
 
+  function localDay(iso){ try{ var d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }catch(e){ return String(iso||'').slice(0,10);} }
   function ventasDelDia() {
     var h = today();
-    return data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === h && s.estado !== 'Anulada'; });
+    return data.ventas.filter(function (s) { return localDay(s.fecha) === h && s.estado !== 'Anulada'; });
   }
   function viewResumen() {
     var vh = ventasDelDia();
@@ -570,8 +571,8 @@ function render(keepScroll) {
     for (var i = 6; i >= 0; i--) {
       var d = new Date(); d.setDate(d.getDate() - i);
       var key = d.toISOString().slice(0, 10);
-      var tot = data.ventas.filter(function (s) { return s.fecha.slice(0, 10) === key && s.estado !== 'Anulada'; })
-        .reduce(function (s, x) { return s + num(x.totalUsd); }, 0);
+      var tot = data.ventas.filter(function (sv) { return localDay(sv.fecha) === key && sv.estado !== 'Anulada'; })
+        .reduce(function (sum, x) { return sum + ventaBs(x); }, 0);
       dias.push({ key: key, label: d.toLocaleDateString('es-VE', { weekday: 'short' }), total: tot });
       if (tot > max) max = tot;
     }
@@ -1277,31 +1278,38 @@ function render(keepScroll) {
     }
     var c = calc();
     function rollbackPending(){ if(pendingAdded){ ui.pagos.pop(); pendingAdded=false; } ui.confirmando=false; }
+    var t = tasaValor() || 1;
     var esFiado = ui.pagos.some(function (p) { return p.id === 'fiado'; });
     var pagosContado = ui.pagos.filter(function (p) { return p.id !== 'fiado'; });
     var pagadoBs = r2(pagosContado.reduce(function (s, p) {
-      return s + (p.moneda === 'Bs' ? num(p.monto) : num(p.monto) * (tasaValor() || 1));
+      return s + (p.moneda === 'Bs' ? num(p.monto) : num(p.monto) * t);
     }, 0));
-    var fiadoBs = esFiado ? Math.max(0, r2(c.totalBs - pagadoBs)) : 0;
-    var fiadoUsd = r2(fiadoBs / (tasaValor() || 1));
+    var pagadoUsd = r2(pagosContado.reduce(function (s, p) {
+      return s + (p.moneda === 'USD' ? num(p.monto) : num(p.monto) / t);
+    }, 0));
+    var fiadoBs = esFiado ? Math.max(0, r2(num(c.totalBs) - pagadoBs)) : 0;
+    var fiadoUsd = r2(fiadoBs / t);
     if (esFiado && !ui.clienteId) { rollbackPending(); toast('Selecciona el cliente para el fiado'); return; }
-    if (!esFiado && ui.pagos.length === 0) { rollbackPending(); toast('Agrega al menos un método de pago'); return; }
-    if (!esFiado && r2(pagadoBs + 0.01) < c.totalBs) { rollbackPending(); toast('El pago no cubre el total: faltan ' + money(c.totalBs - pagadoBs, 'Bs')); return; }
-    var cambioBs = !esFiado && c.cambioBs > 0.01 ? r2(c.cambioBs) : 0;
+    if (!esFiado && ui.pagos.length === 0) { rollbackPending(); toast('Agrega al menos un metodo de pago'); return; }
+    if (!esFiado && r2(pagadoBs + 0.01) < num(c.totalBs)) { rollbackPending(); toast('El pago no cubre el total: faltan ' + money(num(c.totalBs) - pagadoBs, 'Bs')); return; }
+    var cliente = data.clientes.filter(function (x) { return x.id === ui.clienteId; })[0];
+    if (esFiado && cliente && num(cliente.limiteCredito) > 0 && (num(cliente.saldoUsd) + fiadoUsd) > num(cliente.limiteCredito)) {
+      if (pendingAmt > 0.0001) ui.pagos = (ui.pagos||[]).filter(function(pg){ return pg.id !== '__restante__'; });
+      ui.confirmando = false; render(); toast('El cliente supera su limite de fiado'); return;
+    }
+    // Vuelto solo sobre pagos de contado (nunca sobre fiado).
+    var baseCobroBs = esFiado ? Math.max(0, r2(num(c.totalBs) - fiadoBs)) : num(c.totalBs);
+    var cambioBs = (pagadoBs > baseCobroBs) ? r2(pagadoBs - baseCobroBs) : 0;
+    var cambioUsd = r2(cambioBs / t);
     var vueltoBs = cambioBs;
-    var vueltoUsd = r2(cambioBs / (tasaValor() || 1));
-    var cambioUsd = vueltoUsd;
+    var vueltoUsd = cambioUsd;
     for (var i = 0; i < ui.cart.length; i++) {
-      var it = ui.cart[i], p = buscarProducto(it.productId);
-      if (!p || num(p.stock) < itemBase(it, p)) { rollbackPending(); toast('Stock insuficiente: ' + (p ? p.nombre : 'producto')); return; }
+      var it = ui.cart[i], pchk = buscarProducto(it.productId);
+      if (!pchk || num(pchk.stock) < itemBase(it, pchk)) { rollbackPending(); toast('Stock insuficiente: ' + (pchk ? pchk.nombre : 'producto')); return; }
     }
     var usuario = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
-    var cliente = data.clientes.filter(function (x) { return x.id === ui.clienteId; })[0];
-    if (esFiado && cliente && num(cliente.saldoUsd) + fiadoUsd > num(cliente.limiteUsd)) {
-      toast('El cliente supera su límite de fiado'); return;
-    }
     var factura = 'F-' + String(data.settings.nextFactura++).padStart(6, '0');
-    var tasaV = tasaValor() || 1;
+    var tasaV = t;
     var items = ui.cart.map(function (it) {
       var p = buscarProducto(it.productId);
       var precio = itemPrecio(it, p);
@@ -1328,18 +1336,18 @@ function render(keepScroll) {
     };
     items.forEach(function (it) {
       var p = buscarProducto(it.productId);
-      p.stock = Math.max(0, num(p.stock) - itemBase({ qty: it.qty, unidad: it.unidad }, p));
+      if (p) p.stock = roundStock(Math.max(0, num(p.stock) - itemBase({ qty: it.qty, unidad: it.unidad }, p)));
     });
     pagosContado.forEach(function (p) { movimiento('venta', p.moneda, p.monto, p.label); });
-    if (!esFiado && cambioUsd > 0) {
-      // Registrar una sola salida de vuelto en USD para cuadrar caja (equivalente). No duplicar en Bs.
-      movimiento('vuelto', 'USD', cambioUsd, 'Vuelto');
+    if (cambioUsd > 0) {
+      // Registrar salida de vuelto en USD equivalente (evita doble salida por moneda).
+      movimiento('vuelto', 'USD', cambioUsd, 'Vuelto', 'Vuelto ' + factura);
     }
     if (esFiado && cliente && fiadoUsd > 0) {
-      cliente.saldoUsd = num(cliente.saldoUsd) + fiadoUsd;
+      cliente.saldoUsd = r2(num(cliente.saldoUsd) + fiadoUsd);
     }
     data.ventas.push(venta);
-    audit('Venta ' + factura, money(c.totalBs, 'Bs') + (esFiado ? ' ? fiado a ' + cliente.nombre : ''));
+    audit('Venta ' + factura, money(c.totalBs, 'Bs') + (esFiado ? ' - fiado a ' + (cliente ? cliente.nombre : '') : ''));
     if (ui.holdId) data.holds = data.holds.filter(function (h) { return h.id !== ui.holdId; });
     var guardado = save();
     resetCart();
@@ -1353,6 +1361,7 @@ function render(keepScroll) {
     if (guardado === false) toast('Venta ' + factura + ' registrada, pero NO se pudo guardar. Haz respaldo JSON ahora.');
     else toast('Venta guardada: ' + factura);
   }
+
   function receiptHTML(v) {
     var tasa = num(v.tasa) || tasaValor() || 1;
     // Ventas nuevas guardan los montos en Bs. Las viejas (sin totalBs) se reimprimen igual que se cobraron.
@@ -1425,7 +1434,7 @@ function render(keepScroll) {
     var filasMet = Object.keys(t.metodos).sort().map(function (k) {
       return '<div><span>' + esc(k) + '</span><span>' + money(t.metodos[k], 'Bs') + '</span></div>';
     }).join('');
-    var desdeTxt = desde ? fechaHora(desde) : ('Inicio del dia ' + esc(new Date().toLocaleDateString('es-VE')));
+    var desdeTxt = desde ? fechaHora(desde) : 'Inicio de registros';
     var hastaTxt = fechaHora(hasta);
     return '<div class="receipt"><div class="receipt__head"><b>' + esc(data.settings.razonSocial) + '</b>' +
       '<div>CIERRE / REPORTE Z</div>' +
@@ -1615,15 +1624,10 @@ function render(keepScroll) {
       save(); resetCart(); render(); toast('Venta guardada en espera: puedes atender a otro cliente'); return;
     }
     if (a === 'recover-hold') {
-      var h = data.holds.filter(function (x) { return x.id === id; })[0];
-      if (!h) return;
-      ui.cart = JSON.parse(JSON.stringify(h.items)); ui.holdId = h.id; render(true); toast('Venta recuperada'); return;
-    }
-    if (a === 'confirm-sale') { confirmarVenta(); return; }
-    if (a === 'print-receipt') {
-      var v = data.ventas.filter(function (x) { return x.id === id; })[0];
-      if (!v) return;
-      printReceipt(v); return;
+      var h = (data.holds || []).filter(function (x) { return x.id === id; })[0]; if (!h) return;
+      if (ui.cart && ui.cart.length && !confirm('Reemplazar el carrito actual por la venta en espera?')) return;
+      data.holds = data.holds.filter(function (x) { return x.id !== id; });
+      ui.cart = h.items || []; ui.holdId = h.id; ui.pagos = []; ui.descuentoGlobal = 0; ui.descuentoGlobalTipo = 'Bs'; save(); render(); toast('Venta recuperada. Revisa y cobra.'); return;
     }
     if (a === 'anular-venta') {
       if(!soloAdmin('Solo el administrador puede anular ventas.')) return;
@@ -1632,7 +1636,7 @@ function render(keepScroll) {
       if (va.estado === 'Anulada') { toast('Esta venta ya está anulada.'); return; }
       if (!turnoAbierto()) { toast('Abre la caja antes de anular. As? el ajuste queda registrado en el arqueo.'); return; }
       if (!confirm('¿Anular ' + va.factura + '? Se revertirá stock, caja y fiado.')) return;
-      (va.items || []).forEach(function(it){ var p = buscarProducto(it.productId); if (p) p.stock = r2(num(p.stock) + itemBase({qty:it.qty, unidad:it.unidad}, p)); });
+      (va.items || []).forEach(function(it){ var p = buscarProducto(it.productId); if (p) p.stock = roundStock(num(p.stock) + itemBase({qty:it.qty, unidad:it.unidad}, p)); });
       (va.pagos || []).forEach(function(pg){ if (pg.id === 'fiado') return; movimiento('anulacion', pg.moneda, pg.monto, pg.label, 'Anulación ' + va.factura); });
       if (num(va.vueltoUsd) > 0 && !va._vueltoRegistradoDoble) {
         // compat: ventas nuevas registran un solo vuelto USD; ventas viejas pueden tener doble
@@ -1696,6 +1700,7 @@ function render(keepScroll) {
     }
 
     if (a === 'open-shift') {
+      if (turnoAbierto()) { toast('Ya hay una caja abierta'); return; }
       var u = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
       data.turnos.push({ id: uid('t'), apertura: new Date().toISOString(), cierre: null, cerrada: false,
         fondoUsd: num((document.getElementById('fondo-usd') || {}).value),
@@ -1704,6 +1709,7 @@ function render(keepScroll) {
       audit('Apertura de caja', 'Fondo USD y Bs registrado'); save(); render(); toast('Caja abierta'); return;
     }
     if (a === 'add-salida') {
+      if(!turnoAbierto()) { toast('Abre la caja antes de registrar una salida para que quede en el arqueo.'); return; }
       var moneda = (document.getElementById('salida-moneda') || {}).value;
       var metodo = (document.getElementById('salida-metodo') || {}).value;
       var monto = num((document.getElementById('salida-monto') || {}).value);
@@ -1752,28 +1758,30 @@ function render(keepScroll) {
         etiqueta: (document.getElementById('cl-etiqueta') || {}).value || '', activo: true });
       save(); render(); toast('Cliente guardado'); return;
     }
-    if (a === 'abono') {
+        if (a === 'abono') {
       var cl = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!cl) return;
       openDialog('Registrar abono de ' + cl.nombre,
-        '<div class="field__hint">Debe actualmente ' + money(cl.saldoUsd, 'USD') + '. El abono en Bs se convierte a la tasa del día.</div><div style="height:12px"></div>' +
+        '<div class="field__hint">Debe actualmente ' + money(cl.saldoUsd, 'USD') + ' (' + money(num(cl.saldoUsd) * tasaValor(), 'Bs') + '). El abono en Bs se convierte a USD con la tasa del dia.</div><div style="height:12px"></div>' +
         '<div class="form-grid"><div class="field"><label>Monto</label><input id="ab-monto" inputmode="decimal" placeholder="0,00"></div>' +
         '<div class="field"><label>Moneda</label><select id="ab-moneda"><option>USD</option><option>Bs</option></select></div>' +
-        '<div class="field"><label>Método</label><select id="ab-metodo"><option>Pago Móvil</option><option>Efectivo Bs</option><option>Efectivo USD</option><option>Transferencia</option></select></div></div>',
-        '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="do-abono" data-id="' + esc(id) + '">Guardar abono</button>');
+        '<div class="field"><label>Metodo</label><select id="ab-metodo"><option>Pago Movil</option><option>Efectivo Bs</option><option>Efectivo USD</option><option>Transferencia</option><option>Biopago</option><option>Tarjeta</option></select></div></div>',
+        '<button class="btn" data-action="close-dialog">Cancelar</button><button class="btn btn--primary" data-action="do-abono" data-id="' + esc(id) + '">Registrar abono</button>');
       return;
     }
     if (a === 'do-abono') {
       var c2 = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!c2) return;
+      if (!turnoAbierto()) { toast('Abre la caja antes de registrar un abono para que quede en el arqueo.'); return; }
       var monto = num((document.getElementById('ab-monto') || {}).value);
       var moneda = (document.getElementById('ab-moneda') || {}).value;
       var metodo = (document.getElementById('ab-metodo') || {}).value;
-      if (monto <= 0) { toast('Escribe un monto'); return; }
-      var usd = moneda === 'Bs' ? monto / (tasaValor() || 1) : monto;
-      c2.saldoUsd = Math.max(0, num(c2.saldoUsd) - usd);
-      movimiento('abono', moneda, monto, metodo, 'Abono ' + c2.nombre);
-      audit('Abono recibido', c2.nombre + ' · ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
+      if (monto <= 0) { toast('Escribe un monto mayor a cero'); return; }
+      var usd = moneda === 'Bs' ? r2(monto / (tasaValor() || 1)) : r2(monto);
+      if (usd > num(c2.saldoUsd) + 0.01) { toast('El abono no puede ser mayor que la deuda.'); return; }
+      c2.saldoUsd = r2(Math.max(0, num(c2.saldoUsd) - usd));
+      movimiento('abono', moneda, r2(monto), metodo, 'Abono ' + c2.nombre);
+      audit('Abono recibido', c2.nombre + ' - ' + money(monto, moneda)); save(); closeDialog(); render(); toast('Abono registrado'); return;
     }
-    if (a === 'wa-deuda') {
+if (a === 'wa-deuda') {
       var cw = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!cw) return;
       var msg = debtMsg(cw);
       var ph = waPhone(cw.telefono);
@@ -1784,7 +1792,7 @@ function render(keepScroll) {
     }
     if (a === 'estado-cliente') {
       var c3 = data.clientes.filter(function (x) { return x.id === id; })[0]; if (!c3) return;
-      var vs = data.ventas.filter(function (s) { return s.clienteId === id; });
+      var vs = data.ventas.filter(function (s) { return s.clienteId === id && s.estado !== 'Anulada'; });
       var filas = vs.map(function (s) { return '<tr><td>' + s.factura + '</td><td>' + fechaHora(s.fecha) + '</td><td class="num">' + money(s.totalUsd, 'USD') + '</td></tr>'; }).join('');
       openDialog('Estado de cuenta ? ' + c3.nombre,
         '<div class="pill pill--warn">Saldo actual: ' + money(c3.saldoUsd, 'USD') + '</div><div style="height:12px"></div>' +
@@ -1872,107 +1880,13 @@ function render(keepScroll) {
     }
 
     if (a === 'export-csv') {
-      var lineas = ['Factura;Fecha;Cliente;Cajero;Base gravable Bs;Exento Bs;IVA Bs;IGTF Bs;Total Bs;Total USD;Tasa'];
-      var detalle = ['Factura;Fecha;Producto;Cantidad;Unidad;Base Bs;IVA Bs;Total Bs'];
-      data.ventas.forEach(function (s) {
-        var tv = totalesVenta(s);
-        lineas.push([s.factura, s.fecha, s.clienteNombre || 'Contado', s.usuarioNombre,
-          tv.baseGravableBs.toFixed(2), tv.exentoBs.toFixed(2), tv.ivaBs.toFixed(2), tv.igtfBs.toFixed(2),
-          tv.totalBs.toFixed(2), tv.totalUsd.toFixed(2), tv.rate].join(';'));
-        tv.items.forEach(function (it) {
-          detalle.push([s.factura, s.fecha, it.producto, it.qty, it.unidad || 'un',
-            it.baseBs.toFixed(2), it.ivaBs.toFixed(2), it.totalBs.toFixed(2)].join(';'));
-        });
+      var rows = [['Factura', 'Fecha', 'Cliente', 'Estado', 'Subtotal USD', 'IVA USD', 'IGTF USD', 'Total USD', 'Total Bs', 'Tasa', 'Metodo', 'Moneda', 'Notas']];
+      var vr = typeof ventasReportadas === 'function' ? ventasReportadas() : data.ventas.slice();
+      vr.forEach(function (s) {
+        rows.push([s.factura, fechaHora(s.fecha), s.cliente || 'Consumidor final', s.estado || '', (s.subtotalUsd != null ? s.subtotalUsd : s.baseUsd) || 0, s.ivaUsd || 0, s.igtfUsd || 0, s.totalUsd || 0, (s.totalBs != null ? s.totalBs : ''), s.tasa || '', (s.pagos || []).map(function (p) { return p.label; }).join(' + '), s.moneda || '', s.notas || '']);
       });
-      download('ventas-' + today() + '-bs.csv', lineas.join('\n'), 'text/csv;charset=utf-8');
-      setTimeout(function () { download('detalle-productos-' + today() + '-bs.csv', detalle.join('\n'), 'text/csv;charset=utf-8'); }, 400);
-      toast('CSV en Bs descargado (ventas + detalle)'); return;
-    }
-    if (a === 'download-print-bat') {
-      var bat = [
-        '@echo off',
-        'setlocal EnableExtensions',
-        'chcp 65001 >nul',
-        'cd /d "%~dp0"',
-        '',
-        'set "CFG=%~dp0thanpos-url.txt"',
-        'set "STARTUP=%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"',
-        'set "STARTCMD=%STARTUP%\\ThanPos-Inicio-Automatico.cmd"',
-        '',
-        'echo ============================================================',
-        'echo  ThanPos - Impresion directa (sin ventana emergente)',
-        'echo ============================================================',
-        'echo.',
-        '',
-        'if exist "%CFG%" (',
-        '  set /p URL=<"%CFG%"',
-        ') else (',
-        '  set "URL="',
-        ')',
-        'if "%URL%"=="" (',
-        '  set "URL=https://thanpos.vercel.app"',
-        '  >"%CFG%" echo %URL%',
-        '  echo URL configurada automaticamente: %URL%',
-        '  echo.',
-        ')',
-        '',
-        'if not exist "%STARTCMD%" (',
-        '  >"%STARTCMD%" echo @echo off',
-        '  >>"%STARTCMD%" echo start "" "%~f0" --silent',
-        '  echo Inicio automatico con Windows: INSTALADO',
-        '  echo.',
-        ')',
-        '',
-        'set "BROWSER="',
-        'if exist "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"',
-        'if "%BROWSER%"=="" if exist "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"',
-        'if "%BROWSER%"=="" if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
-        'if "%BROWSER%"=="" if exist "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"',
-        'if "%BROWSER%"=="" if exist "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"',
-        'if "%BROWSER%"=="" if exist "%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe"',
-        '',
-        'if "%BROWSER%"=="" (',
-        '  echo No se encontro Chrome ni Edge. Instale Chrome o Edge.',
-        '  pause',
-        '  exit /b 1',
-        ')',
-        '',
-        'echo Navegador: %BROWSER%',
-        'echo URL: %URL%',
-        'echo IMPORTANTE: configure su impresora termica como PREDETERMINADA en Windows.',
-        'start "" "%BROWSER%" --kiosk-printing --app="%URL%"',
-        'if /I not "%~1"=="--silent" timeout /t 3 >nul',
-        'exit /b 0',
-        ''
-      ].join('\r\n');
-      var blob = new Blob([bat], {type:'application/bat'});
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = 'ThanPos-Impresion-Directa.bat';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      toast('Descargado. Ejecútalo una vez para instalar inicio automático.');
-      return;
-    }
-    if (a === 'cloud-backup') {
-      if (!window.ThanPos.cloud || !window.ThanPos.cloud.isReady()) { toast('Inicia sesion en la nube para usar respaldo nube.'); return; }
-      toast('Subiendo respaldo a la nube...');
-      window.ThanPos.cloud.backupToCloud(JSON.parse(JSON.stringify({ version: VERSION, data: data, fecha: new Date().toISOString() }))).then(function(){
-        audit('Respaldo nube', 'Subido'); save(); toast('Respaldo subido a la nube.');
-      }).catch(function(e){ console.error(e); toast('No se pudo subir respaldo: ' + (e && e.message ? e.message : e)); });
-      return;
-    }
-    if (a === 'cloud-restore') {
-      if(!soloAdmin('Solo el administrador puede restaurar respaldos.')) return;
-      if (!window.ThanPos.cloud || !window.ThanPos.cloud.isReady()) { toast('Inicia sesion en la nube para restaurar.'); return; }
-      if (!confirm('Reemplazar los datos locales con el ultimo respaldo en nube?')) return;
-      window.ThanPos.cloud.restoreFromCloud().then(function(r){
-        if(!r || !r.payload) { toast('No hay respaldo en la nube.'); return; }
-        var obj = r.payload.data ? r.payload : (r.payload.version ? r.payload : null);
-        if(!obj || !obj.data) { toast('Respaldo nube invalido.'); return; }
-        data = obj.data; save(); render(); toast('Respaldo nube restaurado.');
-      }).catch(function(e){ console.error(e); toast('No se pudo restaurar: ' + (e && e.message ? e.message : e)); });
-      return;
+      var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      download('ventas-thanpos.csv', csv, 'text/csv;charset=utf-8'); return;
     }
     if (a === 'backup') {
       download('bodega-pos-respaldo-' + today() + '.json', JSON.stringify(data, null, 2), 'application/json');
@@ -1984,8 +1898,11 @@ function render(keepScroll) {
       return;
     }
     if (a === 'do-clear-sales') {
-      data.ventas = []; data.turnos = []; data.holds = []; data.settings.nextFactura = 1;
-      audit('Ventas borradas', 'Reinicio parcial para pruebas'); save(); closeDialog(); render(); toast('Ventas borradas'); return;
+      if(!soloAdmin('Solo el administrador puede borrar ventas.')) return;
+      if(!confirm('Esto borrara ventas, turnos/caja, esperas y cierres. Tambien pondra en 0 los saldos de clientes porque no habra ventas que los respalden. Haz respaldo antes. Continuar?')) return;
+      data.ventas = []; data.turnos = []; data.holds = []; data.cierresReportes = []; data.settings.ultimoCierreReporte = null; data.settings.nextFactura = 1;
+      (data.clientes||[]).forEach(function(c){ c.saldoUsd = 0; });
+      save(); closeDialog(); render(); toast('Ventas y cierres borrados. Saldos de clientes reiniciados.'); return;
     }
     if (a === 'reset-demo') { if(!soloAdmin('Solo el administrador puede reiniciar datos.')) return;
       openDialog('Reiniciar datos de prueba', '<div class="card__sub">Se borrarán TODOS los datos de este navegador y se cargará la bodega de ejemplo. Necesita dos confirmaciones.</div>',
