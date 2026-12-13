@@ -842,7 +842,10 @@ function render(keepScroll) {
     if (f.categoria && cats.indexOf(f.categoria) < 0) cats.push(f.categoria);
     var provs = proveedores();
     if (f.proveedor && provs.indexOf(f.proveedor) < 0) provs.push(f.proveedor);
-    return head('Productos', 'Precios en dólares; equivalentes en Bs calculados con la tasa vigente.', '') +
+    return head('Productos', 'Precios en USD; equivalentes en Bs con tasa vigente. Puedes exportar/importar productos en CSV (Excel).',
+      '<button class="btn" data-action="export-products-csv">' + ico('download') + ' Exportar productos (CSV)</button>' +
+      '<label class="btn" for="import-products-file">' + ico('upload') + ' Importar productos (CSV)</label>' +
+      '<input id="import-products-file" type="file" accept=".csv,text/csv" data-change="import-products-csv" hidden>') +
       '<div class="grid grid--2"><section class="card card--flush"><div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Catálogo</div><div class="card__sub">' + list.length + ' de ' + data.productos.length + ' productos</div></div></div>' +
       '<div style="padding:0 20px 12px"><input id="product-search" class="input" placeholder="Buscar producto por nombre, código o categoría..." value="' + esc(ui.productQuery || '') + '" data-input="product-query"></div>' +
       '<div class="scrollx-top" id="prod-scroll-top"><div id="prod-scroll-top-inner"></div></div>' +
@@ -2253,6 +2256,59 @@ function render(keepScroll) {
       data.settings.rendimiento = t.checked ? 'bajo' : 'alto';
       if (data.settings.rendimiento === 'bajo') data.settings.glass = false;
       save(); activateSettings(); render(); return;
+    }
+    if (kind === 'import-products-csv') {
+      var file = t.files && t.files[0]; if (!file) { return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var text = String(reader.result || '').replace(/^\uFEFF/, '');
+          var lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length; });
+          if (lines.length < 2) throw new Error('CSV vacio o sin filas.');
+          var sep = lines[0].indexOf(';') >= 0 ? ';' : ',';
+          var headers = lines[0].split(sep).map(function(h){ return h.trim().replace(/^"|"$/g,''); });
+          function get(row, name){
+            var i = headers.indexOf(name); if (i < 0) return '';
+            return (row[i] == null ? '' : String(row[i]).trim().replace(/^"|"$/g,''));
+          }
+          var imported = 0, updated = 0;
+          for (var li=1; li<lines.length; li++) {
+            var row = lines[li].split(sep);
+            if (row.length === 1 && !row[0].trim()) continue;
+            var nombre = get(row,'nombre');
+            if (!nombre) continue;
+            var codigo = get(row,'codigo');
+            var unidad = get(row,'unidad') || 'un';
+            var existing = data.productos.filter(function(p){
+              return codigo ? (String(p.codigo||'').toLowerCase() === codigo.toLowerCase()) : (String(p.nombre||'').toLowerCase() === nombre.toLowerCase() && String(p.unidad||'un')===unidad);
+            })[0];
+            var obj = existing || { id: uid('p'), activo: true };
+            obj.nombre = nombre;
+            obj.categoria = get(row,'categoria') || obj.categoria || 'Abarrotes';
+            obj.codigo = codigo || obj.codigo || '';
+            var pUsd = get(row,'precioUsd'); if (pUsd !== '') obj.precioUsd = r2(num(pUsd));
+            var cUsd = get(row,'costoUsd'); if (cUsd !== '') obj.costoUsd = r2(num(cUsd));
+            obj.unidad = unidad;
+            var st = get(row,'stock'); if (st !== '') obj.stock = roundStock(num(st));
+            var sm = get(row,'stockMinimo'); if (sm !== '') obj.stockMinimo = roundStock(num(sm));
+            var iva = get(row,'ivaAplica'); if (iva !== '') obj.ivaAplica = (iva === '1' || iva.toLowerCase() === 'true' || iva.toLowerCase() === 'si');
+            var igx = get(row,'igftexento'); if (igx !== '') obj.igftexento = (igx === '1' || igx.toLowerCase() === 'true' || igx.toLowerCase() === 'si');
+            var ve = get(row,'vence'); if (ve !== '') obj.vence = (ve === '1' || ve.toLowerCase() === 'true' || ve.toLowerCase() === 'si');
+            var prov = get(row,'proveedor'); if (prov !== '') obj.proveedor = prov;
+            var act = get(row,'activo'); if (act !== '') obj.activo = (act === '1' || act.toLowerCase() === 'true' || act.toLowerCase() === 'si');
+            if (obj.precioUsd == null) obj.precioUsd = 0;
+            if (obj.costoUsd == null) obj.costoUsd = 0;
+            if (obj.stock == null) obj.stock = 0;
+            if (obj.stockMinimo == null) obj.stockMinimo = 0;
+            if (!existing) { data.productos.push(obj); imported++; }
+            else { updated++; }
+          }
+          save(); render(); toast('Productos importados: ' + imported + ' nuevos, ' + updated + ' actualizados.');
+        } catch (err) { console.error(err); toast('No se pudo importar: ' + (err.message||err)); }
+        t.value = '';
+      };
+      reader.readAsText(file);
+      return;
     }
     if (kind === 'restore') {
       if(!soloAdmin('Solo el administrador puede restaurar respaldos.')) { t.value=''; return; }
