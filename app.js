@@ -1576,6 +1576,7 @@ function render(keepScroll) {
       return;
     }
 
+    if (a === 'confirm-sale') { confirmarVenta(); return; }
     if (a === 'add-product') { addProduct(id); return; }
     if (a === 'qty-minus') { if (ui.cart[idx]) { var itq=ui.cart[idx], pq=buscarProducto(itq.productId); var step=isDecimalUnit(itq.unidad)?0.1:1; itq.qty = normQty(Math.max(step, num(itq.qty)-step), itq.unidad); if(pq && itemBase(itq,pq)>num(pq.stock)){ itq.qty=normQty(num(pq.stock)/factor(itq.unidad,pq.unidad), itq.unidad); toast('Stock máximo: '+qty(pq.stock)); } } render(true); return; }
     if (a === 'qty-plus') { if (ui.cart[idx]) { var itq2=ui.cart[idx], pq2=buscarProducto(itq2.productId); var step2=isDecimalUnit(itq2.unidad)?0.1:1; var nq=num(itq2.qty)+step2; if(pq2 && nq*factor(itq2.unidad,pq2.unidad)>num(pq2.stock)+0.0001){ toast('Stock insuficiente: '+qty(pq2.stock)+' '+pq2.unidad); } else { itq2.qty = normQty(nq, itq2.unidad); } } render(true); return; }
