@@ -656,7 +656,7 @@ function render(keepScroll) {
       return '<div class="citem"><div><div class="citem__name">' + esc(p.nombre) + '</div>' +
         '<div class="citem__meta">' + money(precio * tasaValor(), 'Bs') + ' / ' + esc(it.unidad) + '</div>' +
         '<div class="citem__ctrls"><button class="iconbtn iconbtn--sm" data-action="qty-minus" data-idx="' + idx + '" aria-label="Quitar uno">' + ico('minus') + '</button>' +
-        '<input class="qty" inputmode="decimal" value="' + esc(it.qty) + '" data-input="qty" data-idx="' + idx + '" aria-label="Cantidad">' +
+        '<input class="qty" inputmode="decimal" value="' + (it.qty === '' || it.qty == null ? '' : esc(it.qty)) + '" placeholder="' + (isDecimalUnit(it.unidad) ? '0,00' : '1') + '" data-input="qty" data-idx="' + idx + '" aria-label="Cantidad">' +
         '<button class="iconbtn iconbtn--sm" data-action="qty-plus" data-idx="' + idx + '" aria-label="Agregar uno">' + ico('plus') + '</button>' +
         '<select class="unit" data-change="unit" data-idx="' + idx + '" aria-label="Unidad">' +
         unidadesPosibles(p.unidad).map(function (u) { return '<option' + (u === it.unidad ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' +
@@ -1250,12 +1250,13 @@ function render(keepScroll) {
     var existing = ui.cart.filter(function (it) { return it.productId === id && it.unidad === p.unidad; })[0];
     var step = isDecimalUnit(p.unidad) ? 0.1 : 1;
     if (existing) {
-      var nq = num(existing.qty) + step;
+      var baseQty = (existing.qty === '' || existing.qty == null) ? 0 : num(existing.qty);
+      var nq = baseQty + step;
       if (nq * factor(existing.unidad, p.unidad) > num(p.stock) + 0.0001) { toast('Stock insuficiente: ' + qty(p.stock) + ' ' + p.unidad); return; }
       existing.qty = normQty(nq, existing.unidad);
     } else {
-      var initQ = Math.min(step, num(p.stock));
-      ui.cart.push({ productId: id, qty: normQty(initQ, p.unidad), unidad: p.unidad, descuentoUsd: 0 });
+      var initQ = isDecimalUnit(p.unidad) ? '' : Math.min(step, num(p.stock));
+      ui.cart.push({ productId: id, qty: initQ === '' ? '' : normQty(initQ, p.unidad), unidad: p.unidad, descuentoUsd: 0 });
     }
     render(true);
     toast('Agregado: ' + p.nombre);
@@ -1306,6 +1307,7 @@ function render(keepScroll) {
     var vueltoUsd = cambioUsd;
     for (var i = 0; i < ui.cart.length; i++) {
       var it = ui.cart[i], pchk = buscarProducto(it.productId);
+      if (it.qty === '' || it.qty == null || num(it.qty) <= 0) { rollbackPending(); ui.confirmando = false; toast('Ingresa el peso/cantidad de: ' + (pchk ? pchk.nombre : 'producto')); return; }
       if (!pchk || num(pchk.stock) < itemBase(it, pchk)) { rollbackPending(); toast('Stock insuficiente: ' + (pchk ? pchk.nombre : 'producto')); return; }
     }
     var usuario = data.usuarios.filter(function (x) { return x.id === data.usuarioActivo; })[0];
@@ -1578,8 +1580,8 @@ function render(keepScroll) {
 
     if (a === 'confirm-sale') { confirmarVenta(); return; }
     if (a === 'add-product') { addProduct(id); return; }
-    if (a === 'qty-minus') { if (ui.cart[idx]) { var itq=ui.cart[idx], pq=buscarProducto(itq.productId); var step=isDecimalUnit(itq.unidad)?0.1:1; itq.qty = normQty(Math.max(step, num(itq.qty)-step), itq.unidad); if(pq && itemBase(itq,pq)>num(pq.stock)){ itq.qty=normQty(num(pq.stock)/factor(itq.unidad,pq.unidad), itq.unidad); toast('Stock máximo: '+qty(pq.stock)); } } render(true); return; }
-    if (a === 'qty-plus') { if (ui.cart[idx]) { var itq2=ui.cart[idx], pq2=buscarProducto(itq2.productId); var step2=isDecimalUnit(itq2.unidad)?0.1:1; var nq=num(itq2.qty)+step2; if(pq2 && nq*factor(itq2.unidad,pq2.unidad)>num(pq2.stock)+0.0001){ toast('Stock insuficiente: '+qty(pq2.stock)+' '+pq2.unidad); } else { itq2.qty = normQty(nq, itq2.unidad); } } render(true); return; }
+    if (a === 'qty-minus') { if (ui.cart[idx]) { var itq=ui.cart[idx], pq=buscarProducto(itq.productId); var step=isDecimalUnit(itq.unidad)?0.1:1; var baseQ=(itq.qty===''||itq.qty==null)?0:num(itq.qty); itq.qty = normQty(Math.max(step, baseQ-step), itq.unidad); if(pq && itemBase(itq,pq)>num(pq.stock)){ itq.qty=normQty(num(pq.stock)/factor(itq.unidad,pq.unidad), itq.unidad); toast('Stock máximo: '+qty(pq.stock)); } } render(true); return; }
+    if (a === 'qty-plus') { if (ui.cart[idx]) { var itq2=ui.cart[idx], pq2=buscarProducto(itq2.productId); var step2=isDecimalUnit(itq2.unidad)?0.1:1; var baseQ2=(itq2.qty===''||itq2.qty==null)?0:num(itq2.qty); var nq2=baseQ2+step2; if(pq2 && nq2*factor(itq2.unidad,pq2.unidad)>num(pq2.stock)+0.0001){ toast('Stock insuficiente: '+qty(pq2.stock)+' '+pq2.unidad); } else { itq2.qty = normQty(nq2, itq2.unidad); } } render(true); return; }
     if (a === 'remove-item') { ui.cart.splice(idx, 1); render(true); return; }
     if (a === 'desc-item') {
       var it = ui.cart[idx]; if (!it) return;
@@ -1993,10 +1995,16 @@ if (a === 'wa-deuda') {
       var i = parseInt(t.getAttribute('data-idx'), 10);
       if (ui.cart[i]) {
         var itqi = ui.cart[i], pqi = buscarProducto(itqi.productId);
-        var qv = normQty(t.value, itqi.unidad);
-        if (pqi) { var maxq = num(pqi.stock) / factor(itqi.unidad, pqi.unidad); if (qv > maxq) { qv = normQty(maxq, itqi.unidad); toast('Stock máximo: ' + qty(pqi.stock) + ' ' + pqi.unidad); } }
-        itqi.qty = Math.max(isDecimalUnit(itqi.unidad)?0.001:1, qv);
-        updateCartOnly();
+        var raw = String(t.value||'').trim();
+        if (raw === '') {
+          itqi.qty = '';
+          updateCartOnly();
+        } else {
+          var qv = normQty(raw, itqi.unidad);
+          if (pqi) { var maxq = num(pqi.stock) / factor(itqi.unidad, pqi.unidad); if (qv > maxq) { qv = normQty(maxq, itqi.unidad); toast('Stock máximo: ' + qty(pqi.stock) + ' ' + pqi.unidad); t.value = String(qv); } }
+          itqi.qty = Math.max(isDecimalUnit(itqi.unidad)?0.001:1, qv);
+          updateCartOnly();
+        }
       }
       return;
     }

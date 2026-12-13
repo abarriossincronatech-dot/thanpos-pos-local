@@ -1,4 +1,4 @@
-﻿const CACHE = 'thanpos-v39';
+﻿const CACHE = 'thanpos-v40';
 const PRECACHE = [
   './', './index.html', './styles.css', './app.js', './config.js',
   './manifest.json', './icon.svg', './icon-192.png', './icon-512.png',
