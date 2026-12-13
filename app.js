@@ -558,13 +558,14 @@ function render(keepScroll) {
   /* --------------------------- Resumen --------------------------- */
 
   function localDay(iso){ try{ var d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }catch(e){ return String(iso||'').slice(0,10);} }
+  function ventaBs(v){ return num(v.totalBs) || r2(num(v.totalUsd) * (num(v.tasa) || tasaValor() || 1)); }
   function ventasDelDia() {
     var h = today();
     return data.ventas.filter(function (s) { return localDay(s.fecha) === h && s.estado !== 'Anulada'; });
   }
   function viewResumen() {
     var vh = ventasDelDia();
-    var total = vh.reduce(function (s, x) { return s + num(x.totalUsd); }, 0);
+    var total = vh.reduce(function (s, x) { return s + ventaBs(x); }, 0);
     var fiado = data.clientes.reduce(function (s, c) { return s + num(c.saldoUsd); }, 0);
     var bajo = data.productos.filter(function (p) { return p.activo && num(p.stock) <= num(p.stockMinimo); });
     var dias = [], max = 1;
