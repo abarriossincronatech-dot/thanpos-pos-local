@@ -1501,9 +1501,10 @@ function render(keepScroll) {
       '.rc-sub>span:first-child{white-space:normal;overflow-wrap:anywhere;flex:0 1 auto;}' +
       '.rc-sub>span:last-child{margin-left:auto;text-align:right;}' +
       '.receipt__foot{font-size:' + (papel==='80mm'?'10px':'9px') + ';margin-top:6px;text-align:center;line-height:1.3;font-weight:700;color:#000!important;}';
+    var printBtn = '<div class="no-print" style="margin:10px 0;text-align:center"><button onclick="window.print()" style="font-size:14px;padding:10px 16px;cursor:pointer">Imprimir</button></div>';
     var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<title>' + esc(title || 'Recibo') + '</title><style>' + css + '</style></head><body>' + html +
-      '<script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
+      '<title>' + esc(title || 'Recibo') + '</title><style>' + css + '@media print{.no-print{display:none!important}}</style></head><body>' + printBtn + html + printBtn +
+      '<script>window.onload=function(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},350);};<\/script></body></html>';
     var win = null;
     try { win = window.open('', '_blank', 'width=420,height=700'); } catch (e) { win = null; }
     if (win && win.document) { win.document.open(); win.document.write(doc); win.document.close(); return; }
@@ -1513,7 +1514,7 @@ function render(keepScroll) {
     document.body.appendChild(iframe);
     var idoc = iframe.contentWindow || iframe.contentDocument; idoc = idoc.document || idoc;
     idoc.open(); idoc.write(doc); idoc.close();
-    setTimeout(function () { try { document.body.removeChild(iframe); } catch (e) {} }, 2000);
+    setTimeout(function () { try { document.body.removeChild(iframe); } catch (e) {} }, 60000);
   }
 
   function printReceipt(v) {
