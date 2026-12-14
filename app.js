@@ -656,7 +656,7 @@ function render(keepScroll) {
       return '<div class="citem"><div><div class="citem__name">' + esc(p.nombre) + '</div>' +
         '<div class="citem__meta">' + money(precio * tasaValor(), 'Bs') + ' / ' + esc(it.unidad) + '</div>' +
         '<div class="citem__ctrls"><button class="iconbtn iconbtn--sm" data-action="qty-minus" data-idx="' + idx + '" aria-label="Quitar uno">' + ico('minus') + '</button>' +
-        '<input class="qty" inputmode="decimal" value="' + (it.qty === '' || it.qty == null ? '' : esc(it.qty)) + '" placeholder="' + (isDecimalUnit(it.unidad) ? '0,00' : '1') + '" data-input="qty" data-idx="' + idx + '" aria-label="Cantidad">' +
+        '<input class="qty" inputmode="decimal" value="' + (it.qty === '' || it.qty == null ? '' : esc(it.qty)) + '" placeholder="' + (it.unidad==='g'||it.unidad==='ml' ? '200' : (isDecimalUnit(it.unidad) ? '0,00' : '1')) + '" data-input="qty" data-idx="' + idx + '" aria-label="Cantidad">' +
         '<button class="iconbtn iconbtn--sm" data-action="qty-plus" data-idx="' + idx + '" aria-label="Agregar uno">' + ico('plus') + '</button>' +
         '<select class="unit" data-change="unit" data-idx="' + idx + '" aria-label="Unidad">' +
         unidadesPosibles(p.unidad).map(function (u) { return '<option' + (u === it.unidad ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' +
@@ -1247,16 +1247,19 @@ function render(keepScroll) {
     var p = buscarProducto(id);
     if (!p || !p.activo) return;
     if (num(p.stock) <= 0) { toast('Sin stock: ' + p.nombre); return; }
-    var existing = ui.cart.filter(function (it) { return it.productId === id && it.unidad === p.unidad; })[0];
-    var step = isDecimalUnit(p.unidad) ? 0.1 : 1;
+    var existing = ui.cart.filter(function (it) { return it.productId === id; })[0];
+    var sellUnit = p.unidad === 'kg' ? 'g' : (p.unidad === 'l' ? 'ml' : p.unidad);
+    var step = isDecimalUnit(sellUnit) ? 1 : 1;
     if (existing) {
+      // si ya existe, sumar en la unidad que ya tiene
+      var st = isDecimalUnit(existing.unidad) ? 1 : 1;
       var baseQty = (existing.qty === '' || existing.qty == null) ? 0 : num(existing.qty);
-      var nq = baseQty + step;
+      var nq = baseQty + st;
       if (nq * factor(existing.unidad, p.unidad) > num(p.stock) + 0.0001) { toast('Stock insuficiente: ' + qty(p.stock) + ' ' + p.unidad); return; }
       existing.qty = normQty(nq, existing.unidad);
     } else {
-      var initQ = isDecimalUnit(p.unidad) ? '' : Math.min(step, num(p.stock));
-      ui.cart.push({ productId: id, qty: initQ === '' ? '' : normQty(initQ, p.unidad), unidad: p.unidad, descuentoUsd: 0 });
+      var initQ = isDecimalUnit(sellUnit) ? '' : Math.min(1, num(p.stock));
+      ui.cart.push({ productId: id, qty: initQ === '' ? '' : normQty(initQ, sellUnit), unidad: sellUnit, descuentoUsd: 0 });
     }
     render(true);
     toast('Agregado: ' + p.nombre);
@@ -1650,6 +1653,12 @@ function render(keepScroll) {
       va.estado = 'Anulada';
       audit('Venta anulada', va.factura + ' · ' + money(va.totalUsd,'USD'));
       save(); closeDialog(); render(); toast('Venta anulada: ' + va.factura);
+      return;
+    }
+    if (a === 'print-receipt') {
+      var v = (data.ventas || []).filter(function(x){ return x.id === id; })[0];
+      if (!v) { toast('Venta no encontrada'); return; }
+      printReceipt(v);
       return;
     }
     if (a === 'print-daily-report') {
